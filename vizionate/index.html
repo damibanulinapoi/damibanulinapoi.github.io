@@ -1,0 +1,4836 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#0D0E10" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vizionate" />
+  <title>Vizionate — Filme, Seriale &amp; Cărți</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+  <style>
+    :root {
+      --bg-outer: #070809;
+      --bg: #0D0E10;
+      --surface: #16181C;
+      --surface-elevated: #1D2026;
+      --surface-hover: #252932;
+      --ink: #F8F9FA;
+      --ink-secondary: #C5CBD4;
+      --mute: #838A96;
+      --gold: #F5C518;
+      --gold-press: #DCAD0D;
+      --gold-tint: rgba(245, 197, 24, 0.14);
+      --gold-border: rgba(245, 197, 24, 0.36);
+
+      --tier-high: #22C55E;
+      --tier-mid: #F5C518;
+      --tier-low: #EF4444;
+
+      --danger: #EF4444;
+      --danger-tint: rgba(239, 68, 68, 0.15);
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.15);
+      --shadow-ui: 0 2px 10px rgba(0, 0, 0, 0.38);
+      --shadow-pop: 0 14px 36px rgba(0, 0, 0, 0.72);
+      --font: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-sheet: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+      --ctl-h: 52px;
+      --r-sm: 12px;
+      --r-md: 16px;
+      --r-lg: 20px;
+      --r-xl: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      overscroll-behavior-y: none;
+      background: var(--bg-outer);
+      color-scheme: dark;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      overscroll-behavior-y: none;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg-outer);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* ---------- Mobile Column Container ---------- */
+    #app {
+      max-width: 480px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.34s var(--ease-out), opacity 0.34s ease;
+    }
+
+    #app.sub-open {
+      transform: translateX(-22px);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    @media (min-width: 520px) {
+      #app {
+        box-shadow: 0 0 0 1px var(--line), 0 24px 64px rgba(0, 0, 0, 0.75);
+      }
+    }
+
+    /* ---------- Sticky Header & Search ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: var(--bg);
+      padding: max(16px, env(safe-area-inset-top)) 20px 14px;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s ease;
+    }
+
+    .topbar.scrolled {
+      border-bottom-color: var(--line);
+    }
+
+    .bar-swap {
+      display: grid;
+    }
+
+    .bar-swap > * {
+      grid-area: 1 / 1;
+      min-width: 0;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 40px;
+      transition: opacity 0.14s ease, transform 0.2s var(--ease-out), visibility 0s;
+    }
+
+    .sel-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-8px);
+      transition: opacity 0.14s ease, transform 0.2s var(--ease-out), visibility 0s linear 0.2s;
+    }
+
+    .topbar.selecting .bar-row {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.14s ease, transform 0.2s var(--ease-out), visibility 0s linear 0.2s;
+    }
+
+    .topbar.selecting .sel-row {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: none;
+      transition-delay: 0s;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font: 700 20px/24px var(--font);
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    /* Round Yellow Brand Button & Settings Back Button (No Scale Bounce) */
+    .yellow-round-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--gold);
+      color: #0D0E10;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      flex: none;
+      transition: background 0.16s ease;
+    }.yellow-round-btn:active {
+      background: var(--gold-press);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .yellow-round-btn:hover {
+      background: var(--gold-press);
+    }
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      padding: 0;
+      transition: background 0.16s ease, color 0.16s ease;
+    }.icon-btn:active {
+      background: var(--surface-elevated);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .icon-btn:hover {
+      background: var(--surface-elevated);
+    }
+    }
+
+    .sel-count {
+      flex: 1;
+      min-width: 0;
+      font: 700 16px/22px var(--font);
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sel-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sel-all-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--gold-border);
+      background: var(--gold-tint);
+      color: var(--gold);
+      font: 700 13px/1 var(--font);
+      white-space: nowrap;
+      transition: background 0.16s ease;
+    }.sel-all-btn:active {
+      background: rgba(245, 197, 24, 0.24);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .sel-all-btn:hover {
+      background: rgba(245, 197, 24, 0.24);
+    }
+    }
+
+    /* ---------- Search Input Pill ---------- */
+    .search-wrap {
+      position: relative;
+      margin-top: 12px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--mute);
+      pointer-events: none;
+      display: grid;
+      place-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      height: var(--ctl-h);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      padding: 0 44px 0 52px;
+      font: 400 16px var(--font);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--mute);
+      opacity: 1;
+    }
+
+    .search-input:focus {
+      background: var(--surface-elevated);
+      border-color: var(--gold);
+      box-shadow: none;
+    }
+
+    .clear-x {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--mute);
+      display: grid;
+      place-items: center;
+      padding: 0;
+      transition: color 0.15s ease, background 0.15s ease;
+    }.clear-x:active {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .clear-x:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    }
+
+    /* ---------- Filter & Sort Row (Inspired by am-nam.html) ---------- */
+    .tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .lbl small.dup { color: #EF4444; font-weight: 700; }
+    button:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .media-card:focus-visible { outline: none; }
+    .inp:focus-visible, .search-input:focus-visible { outline: none; }
+    .lbl small:empty { display: none; }
+    .lbl.lbl-h { font: 700 15px/20px var(--font); color: var(--ink); gap: 8px; }
+    .rating-section { display: flex; flex-direction: column; gap: 12px; }
+    .sec-h { margin: 0; font: 700 15px/20px var(--font); color: var(--ink); }
+    .ratings-card.plain { background: transparent; border: 0; padding: 0; gap: 12px; }
+    .rating-section .ratings-head h4 { font-size: 15px; line-height: 20px; }
+    .review-plain h4 { margin: 0 0 8px; }
+    .review-plain .rv-text { margin: 0; font: 400 15px/21px var(--font); color: var(--mute); font-style: italic; }
+    .review-plain .rv-text.empty { color: var(--mute); font-style: italic; }
+    .two-step[data-step="1"] .step2, .two-step[data-step="1"] .step2-only { display: none !important; }
+    .two-step.step-anim .step2, .two-step.step-anim .step2-only { animation: stepIn 0.36s var(--ease-out); }
+    .sheet-next {
+      position: absolute; top: 20px; right: 14px; z-index: 3;
+      width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0;
+      background: var(--gold); color: #0D0E10; display: grid; place-items: center;
+      transition: opacity 0.2s ease, transform 0.24s var(--ease-out);
+    }
+    .sheet-next:active { filter: brightness(0.92); }
+    .sheet-next.gone { opacity: 0; transform: scale(0.6); pointer-events: none; }
+    @keyframes stepIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .seg-switch.seg2 { display: grid; grid-template-columns: 1fr 1fr; flex: none; }
+    .seg-switch.seg2::before { width: calc((100% - 6px) / 2); }
+    .seg-switch.seg2[data-kind="book"]::before { transform: translateX(100%); }
+    .cat-list-item { min-height: 56px; }
+    .cat-list-item.add-cat-row { display: flex; background: transparent; border: 1.5px dashed var(--gold-border); padding: 10px 12px; }
+    .bare-inp { flex: 1; min-width: 0; height: 36px; border: 0; background: transparent; color: var(--ink); font: 600 14px var(--font); outline: none; padding: 0; }
+    .bare-inp::placeholder { color: var(--mute); font-weight: 500; }
+    .bare-emoji { flex: none; width: 34px; font-size: 22px; text-align: center; }
+    .add-cat-btn { width: 36px; height: 36px; border-radius: 12px; border: 0; background: var(--gold); color: #0D0E10; display: grid; place-items: center; flex: none; padding: 0; }
+    .add-cat-btn:active { filter: brightness(0.92); }
+    .sheet { position: relative; overflow: hidden; }
+    .fav-corner.sheet-corner { position: absolute; top: 0; right: 0; width: 60px; height: 60px; z-index: 5; transform-origin: 100% 0; transition: transform 0.34s var(--ease-out), opacity 0.2s ease; }
+    .fav-corner.sheet-corner span { top: 13px; right: 15px; }
+    .sheet-corner:not(.on) { transform: scale(0); opacity: 0; }
+    .swipe-item-wrap { content-visibility: auto; contain-intrinsic-size: auto 140px; }
+    .sheet-overlay.open .sheet { will-change: transform; }
+    .detail-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+    .sheet-body p, .sheet-body h3 { overflow-wrap: anywhere; }
+    .toast > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tools-right { display: flex; align-items: center; gap: 10px; }
+    #randBtn[hidden] { display: none; }
+    #randBtn { color: var(--gold); }
+    #randBtn.spin svg { animation: diceSpin 0.7s var(--ease-out); }
+    @keyframes diceSpin { to { transform: rotate(360deg); } }
+    .media-card.pick-flash { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+    .media-card.pick-final { animation: pickPulse 0.9s var(--ease-out); }
+    @keyframes pickPulse { 0% { transform: scale(1); } 35% { transform: scale(1.035); } 100% { transform: scale(1); } }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat-box { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 8px; text-align: center; }
+    .stat-box b { display: block; font: 700 22px/1.1 var(--font); color: var(--ink); }
+    .stat-box small { display: block; margin-top: 4px; font: 500 12px var(--font); color: var(--mute); }
+    .stat-bars { display: flex; flex-direction: column; gap: 9px; }
+    .stat-row { display: grid; grid-template-columns: 56px 1fr 26px; align-items: center; gap: 10px; font: 600 13px var(--font); color: var(--mute); }
+    .stat-row i { display: block; height: 8px; border-radius: 99px; background: var(--bg); overflow: hidden; }
+    .stat-row i span { display: block; height: 100%; border-radius: 99px; background: var(--gold); }
+    .stat-row em { font-style: normal; text-align: right; color: var(--ink); }
+    .stat-top { display: flex; flex-direction: column; gap: 8px; }
+    .stat-top div { display: flex; justify-content: space-between; gap: 12px; font: 600 14px var(--font); color: var(--ink); }
+    .stat-top span:last-child { color: var(--gold); }
+    .pop-wrap {
+      position: relative;
+    }
+
+    .chip-btn {
+      width: auto;
+      height: var(--ctl-h);
+      padding: 0 16px 0 22px;
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font: 600 15px/1 var(--font);
+      color: var(--ink);
+      transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }.chip-btn:active {
+      background: var(--surface-hover);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .chip-btn:hover {
+      background: var(--surface-hover);
+    }
+    }
+
+    .round-btn {
+      flex: none;
+      width: var(--ctl-h);
+      height: var(--ctl-h);
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      padding: 0;
+      color: var(--ink);
+      transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }.round-btn:active {
+      background: var(--surface-hover);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .round-btn:hover {
+      background: var(--surface-hover);
+    }
+    }
+
+    .round-btn .sort-i {
+      transition: transform 0.28s var(--ease-out), color 0.18s ease;
+    }
+
+    .round-btn[aria-expanded="true"] .sort-i {
+      transform: rotate(180deg);
+      color: var(--gold);
+    }
+
+    .chip-btn[aria-expanded="true"],
+    .round-btn[aria-expanded="true"] {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .chip-btn .chev-i {
+      transition: transform 0.26s var(--ease-out), color 0.18s ease;
+      color: var(--mute);
+    }
+
+    .chip-btn[aria-expanded="true"] .chev-i {
+      transform: rotate(180deg);
+      color: var(--gold);
+    }
+
+    .pop {
+      position: absolute;
+      top: calc(100% + 8px);
+      z-index: 40;
+      min-width: 228px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      padding: 6px;
+      box-shadow: var(--shadow-pop);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-8px) scale(0.95);
+      transition: opacity 0.16s ease, transform 0.24s var(--ease-out), visibility 0s 0.24s;
+    }
+
+    .pop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: none;
+      transition-delay: 0s;
+    }
+
+    .pop-left {
+      left: 0;
+      transform-origin: top left;
+    }
+
+    .pop-right {
+      right: 0;
+      transform-origin: top right;
+    }
+
+    .pop button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      border: 0;
+      background: transparent;
+      border-radius: var(--r-sm);
+      font: 500 15px var(--font);
+      text-align: left;
+      color: var(--ink-secondary);
+      transition: background 0.14s ease, color 0.14s ease;
+    }.pop button:focus-visible {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .pop button:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink);
+    }
+    }
+
+    .pop button[aria-checked="true"] {
+      background: var(--gold-tint);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .pop .grow {
+      flex: 1;
+    }
+
+    /* ---------- Feed & Movie/Series Cards ---------- */
+    .feed {
+      flex: 1;
+      padding: 12px 20px 104px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .swipe-item-wrap {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .swipe-actions-underlay {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 192px;
+      display: flex;
+      z-index: 1;
+      visibility: hidden;
+      transition: visibility 0s 0.4s;
+    }
+
+    .media-card[style*="translate"] ~ .swipe-actions-underlay {
+      visibility: visible;
+      transition-delay: 0s;
+    }
+
+    .swipe-act-btn {
+      flex: 1;
+      height: 100%;
+      border: 0;
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      padding: 0;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .swipe-act-btn + .swipe-act-btn {
+      box-shadow: inset 1px 0 0 var(--line);
+    }
+
+    .swipe-act-btn.fav-act.active {
+      background: linear-gradient(var(--gold-tint), var(--gold-tint)), var(--surface);
+      color: var(--gold);
+    }
+
+    .swipe-act-btn:active {
+      background: var(--surface-elevated);
+      color: var(--gold);
+    }
+
+    .swipe-edge {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 26px;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(to right, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
+      transition: opacity 0.3s ease;
+    }
+
+    .media-card[style*="translate"] ~ .swipe-edge {
+      opacity: 1;
+    }
+
+    .media-card {
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      gap: 14px;
+      cursor: pointer;
+      outline: none;
+      touch-action: pan-y;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: transform 0.34s var(--ease-out), background 0.12s ease, border-color 0.12s ease, box-shadow 0.24s ease;
+    }
+
+
+    .media-card.swiping { will-change: transform;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .media-card.selected {
+      background: #2A281C;
+      border-color: var(--gold);
+    }@media (hover: hover) and (pointer: fine) {
+      .media-card:hover {
+      background: var(--surface-elevated);
+      border-color: var(--line-strong);
+    }
+    }
+
+    .media-card:focus-visible {
+      border-color: var(--gold);
+    }
+
+    /* Yellow Corner-Cut Favorite Triangle with White Star */
+    .fav-corner {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 44px;
+      height: 44px;
+      background: var(--gold);
+      clip-path: polygon(0 0, 100% 0, 100% 100%);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .fav-corner span {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      color: #FFFFFF;
+      font-size: 13px;
+      line-height: 1;
+      font-weight: 700;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .poster-box {
+      width: 76px;
+      height: 112px;
+      border-radius: var(--r-sm);
+      overflow: hidden;
+      background: var(--surface-elevated);
+      border: 1px solid var(--line);
+      flex: none;
+    }
+
+    .poster-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .poster-tile {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #22262E, #14161A);
+      color: var(--gold);
+      font: 700 26px var(--font);
+    }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding-right: 22px;
+    }
+
+    .card-title {
+      margin: 0;
+      font: 700 16px/22px var(--font);
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    /* Colorless Overall Pill Container — Only Numeric Score Is Colored */
+    .score-pill {
+      flex: none;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--line);
+      color: var(--ink-secondary);
+      font: 700 13px/26px var(--font);
+    }
+
+    .score-pill small {
+      font: 600 11px/1 var(--font);
+      color: var(--mute);
+    }
+
+    .score-num.tier-high { color: var(--tier-high); }
+    .score-num.tier-mid { color: var(--tier-mid); }
+    .score-num.tier-low { color: var(--tier-low); }
+
+    .meta-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      font: 500 12px/16px var(--font);
+      color: var(--mute);
+    }
+
+    /* Identical Light Background (#E5E7EB) & Dark Text (#111315) for Film & Serial */
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding: 0 8px;
+      border-radius: 8px;
+      background: #E5E7EB;
+      color: #111315;
+      font: 700 11px/18px var(--font);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .review-snippet {
+      margin: 7px 0 0;
+      font: 400 13px/18px var(--font);
+      color: var(--mute);
+      font-style: italic;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .review-snippet.empty {
+      color: var(--mute);
+      font-style: italic;
+    }
+
+    /* Single-Line Horizontally Scrollable Colorless Category Chips */
+    .cat-pills {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 9px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      touch-action: pan-x pan-y;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+
+    .cat-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mini-pill {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--line);
+      font: 500 12px/22px var(--font);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .mini-pill strong {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* ---------- Right-Aligned Floating Pill FAB (No Scale Bounce) ---------- */
+    .fab {
+      position: fixed;
+      right: max(20px, calc(50% - 220px));
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      z-index: 30;
+      width: 68px;
+      height: 68px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--surface-elevated);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
+      transition: transform 0.22s var(--ease-out), opacity 0.22s ease;
+    }
+
+    .fab.hidden-fab {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(16px);
+    }
+
+    .fab:active > span {
+      background: var(--gold-press);
+    }
+
+    /* ---------- Empty State ---------- */
+    .empty-state {
+      margin-top: 48px;
+      text-align: center;
+      padding: 28px 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+    }
+
+    .empty-orb {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: var(--gold-tint);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 16px;
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      font: 700 16px/22px var(--font);
+    }
+
+    .empty-state p {
+      margin: 0 0 18px;
+      font: 400 14px/20px var(--font);
+      color: var(--mute);
+    }
+
+    /* ---------- Slide-Over Settings Screen ---------- */
+    #subHost {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      max-width: 480px;
+      z-index: 45;
+      overflow: hidden;
+      visibility: hidden;
+      pointer-events: none;
+      transition: visibility 0s 0.34s;
+    }
+
+    #subHost.open {
+      visibility: visible;
+      pointer-events: auto;
+      transition-delay: 0s;
+    }
+
+    #screen-sub {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--bg);
+      box-shadow: -14px 0 36px rgba(0, 0, 0, 0.65);
+      transform: translateX(104%);
+      transition: transform 0.34s var(--ease-out);
+    }
+
+    #subHost.open #screen-sub {
+      transform: none;
+    }
+
+    /* Borderless Settings Header (No Line Under Title) */
+    .sub-head {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items: center;
+      padding: max(16px, env(safe-area-inset-top)) 20px 14px;
+      background: var(--bg);
+      border-bottom: 0;
+    }
+
+    .sub-head h2 {
+      margin: 0;
+      text-align: center;
+      font: 700 18px/24px var(--font);
+      color: var(--ink);
+    }
+
+    .sub-body {
+      padding: 16px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .settings-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .settings-card h3 {
+      margin: 0;
+      font: 700 15px/20px var(--font);
+      color: var(--ink);
+    }
+
+    .settings-card p {
+      margin: 0;
+      font: 400 13px/19px var(--font);
+      color: var(--mute);
+    }
+
+    .cat-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      background: var(--surface-elevated);
+      border: 1px solid var(--line);
+    }
+
+    .cat-list-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .cat-emoji-badge {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex: none;
+    }
+
+    .cat-list-name {
+      font: 600 14px/19px var(--font);
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .del-cat-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 0;
+      background: var(--danger);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex: none;
+      transition: filter 0.15s ease;
+    }
+
+    .del-cat-btn:active {
+      filter: brightness(0.9);
+    }
+
+    .add-cat-row {
+      display: grid;
+      grid-template-columns: 40px 1fr 40px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* ---------- Bottom Sheets (Drag-Down From Anywhere) ---------- */
+    .sheet-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.76);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+
+    .sheet-overlay.open {
+      opacity: 1;
+    }
+
+    .sheet {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      border-radius: var(--r-xl) var(--r-xl) 0 0;
+      transform: translateY(100%);
+      transition: transform 0.32s var(--ease-sheet);
+      outline: none;
+      box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.78);
+    }
+
+    @media (min-width: 520px) {
+      .sheet {
+        border-left: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+      }
+    }
+
+    .sheet-overlay.open .sheet {
+      transform: none;
+    }
+
+    .sheet-head {
+      flex: none;
+      position: relative;
+      padding: 28px 20px 14px;
+      border-radius: var(--r-xl) var(--r-xl) 0 0;
+      background: var(--surface);
+      z-index: 2;
+      cursor: grab;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .sheet-head.scrolled {
+      box-shadow: 0 1px 0 var(--line);
+    }
+
+    .sheet-bar {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      width: 40px;
+      height: 5px;
+      margin-left: -20px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .sheet-x {
+      position: absolute;
+      top: 18px;
+      left: 10px;
+      z-index: 3;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      padding: 0;
+      transition: background 0.18s ease;
+    }
+
+    .sheet-x:active {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .sheet-title {
+      margin: 0;
+      text-align: center;
+      font: 700 18px/24px var(--font);
+      color: var(--ink);
+      padding: 0 56px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sheet-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 4px 20px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ---------- Form Controls & Sliders ---------- */
+    .lbl {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font: 600 13px var(--font);
+      color: var(--ink-secondary);
+    }
+
+    .lbl small {
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    .inp {
+      width: 100%;
+      height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface-elevated);
+      padding: 0 14px;
+      font: 500 16px var(--font);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .inp:focus {
+      border-color: var(--gold);
+    }
+
+    textarea.inp {
+      height: auto;
+      padding: 12px 14px;
+      resize: none;
+      line-height: 21px;
+    }
+
+    .inp-sm {
+      height: 40px;
+      border-radius: var(--r-sm);
+      font-size: 16px;
+      padding: 0 10px;
+    }
+
+    .sug-box {
+      display: grid;
+      grid-template-rows: 0fr;
+      margin-top: 0;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-6px);
+      background: var(--surface-elevated);
+      border: 1px solid var(--gold-border);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-pop);
+      overflow: hidden;
+      transition: grid-template-rows 0.32s var(--ease-out), opacity 0.2s ease, transform 0.32s var(--ease-out), margin 0.32s var(--ease-out), visibility 0s 0.32s;
+    }
+
+    .sug-box.open {
+      grid-template-rows: 1fr;
+      margin-top: 8px;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: none;
+      transition-delay: 0s;
+    }
+
+    .sug-inner {
+      min-height: 0;
+      max-height: 320px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .sug-item {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      transition: background 0.14s ease;
+    }
+
+    .sug-item:last-child {
+      border-bottom: 0;
+    }.sug-item:active {
+      background: rgba(245, 197, 24, 0.11);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .sug-item:hover {
+      background: rgba(245, 197, 24, 0.11);
+    }
+    }
+
+    .sug-thumb {
+      width: 38px;
+      height: 54px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      flex: none;
+    }
+
+    .sug-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sug-title {
+      font: 700 14px/18px var(--font);
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sug-sub {
+      font: 500 12px/16px var(--font);
+      color: var(--mute);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sug-pick {
+      font: 700 12px var(--font);
+      color: var(--gold);
+      flex: none;
+    }
+
+    .preview-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .preview-poster {
+      width: 62px;
+      align-self: stretch;
+      border-radius: var(--r-sm);
+      overflow: hidden;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      flex: none;
+    }
+
+    .preview-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-fields {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .filters { position: relative; z-index: 20; padding: 0 20px 4px; }
+    .topbar { padding-bottom: 12px; }
+    .filters .search-wrap { margin-top: 0; }
+    .search-wrap { margin-top: 0; }
+    .tab-switch {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin: 12px 0 0;
+      padding: 4px;
+      height: var(--ctl-h);
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      isolation: isolate;
+    }
+    .tab-switch::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      top: 4px; bottom: 4px; left: 4px;
+      width: calc((100% - 8px) / 2);
+      border-radius: calc(var(--r-lg) - 4px);
+      background: var(--gold);
+      transition: transform 0.34s var(--ease-out);
+    }
+    .tab-switch[data-tab="want"]::before { transform: translateX(100%); }
+    .tab-switch button {
+      height: 100%; border: 0; background: transparent; border-radius: calc(var(--r-lg) - 4px);
+      font: 700 15px var(--font); color: var(--mute); transition: color 0.28s ease;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+    }
+    .tab-switch button.active { color: #0D0E10; }
+    .tab-count { font: 600 12px var(--font); opacity: 0.7; }
+    .swipe-act-btn.seen-act { flex: 0 0 80px; padding-left: 24px; color: var(--tier-high); }
+    .btn-seen { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+
+    .seg-row {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .seg-switch {
+      position: relative;
+      display: inline-grid;
+      flex: 1;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      isolation: isolate;
+    }
+
+    .seg-switch::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      border-radius: 8px;
+      background: var(--gold);
+      transform: translateX(0);
+      transition: transform 0.34s var(--ease-out);
+    }
+
+    .seg-switch[data-type="series"]::before {
+      transform: translateX(100%);
+    }
+
+    .seg-switch[data-type="book"]::before {
+      transform: translateX(200%);
+    }
+
+    .seg-switch button {
+      position: relative;
+      border: 0;
+      background: transparent;
+      padding: 8px 6px;
+      text-align: center;
+      border-radius: 8px;
+      font: 600 13px var(--font);
+      color: var(--mute);
+      transition: color 0.28s ease;
+    }
+
+    .seg-switch button.active {
+      color: #0D0E10;
+    }
+
+    .fav-btn {
+      width: 46px;
+      flex: none;
+      padding: 0;
+      justify-content: center;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--mute);
+      font: 700 12px var(--font);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .fav-btn.active {
+      border-color: var(--gold-border);
+      background: var(--gold-tint);
+      color: var(--gold);
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ratings-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ratings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ratings-head h4 {
+      margin: 0;
+      font: 700 14px/18px var(--font);
+      color: var(--ink);
+    }
+
+    .ratings-head p {
+      margin: 2px 0 0;
+      font: 400 12px/15px var(--font);
+      color: var(--mute);
+    }
+
+    .overall-badge {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 3px;
+      padding: 6px 12px;
+      border-radius: var(--r-sm);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font: 700 16px/1 var(--font);
+    }
+
+    .overall-badge small {
+      font: 700 11px/1 var(--font);
+      color: var(--mute);
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-lbl {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font: 600 13px var(--font);
+      color: var(--ink-secondary);
+    }
+
+    .slider-val {
+      font: 700 12px var(--font);
+      color: var(--ink);
+    }
+
+    input[type="range"].imdb-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--gold) var(--p, 0%), var(--bg) var(--p, 0%));
+      border: 1px solid var(--line);
+      outline: none;
+    }
+
+    input[type="range"].imdb-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 3px solid #0D0E10;
+      cursor: pointer;
+    }
+
+    input[type="range"].imdb-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 3px solid #0D0E10;
+      cursor: pointer;
+    }
+
+    /* Buttons (No Scale Bounce on Press) */
+    .btn {
+      width: 100%;
+      height: var(--ctl-h);
+      border: 0;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font: 700 15px var(--font);
+      transition: filter 0.16s ease, background 0.16s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      filter: brightness(0.94);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #0D0E10;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-ghost {
+      background: var(--surface-elevated);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Smooth Reveal for Delete Button Only After Changes in Edit Mode */
+    .delete-reveal {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.28s var(--ease-out), opacity 0.22s ease;
+    }
+
+    .delete-reveal.visible {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .delete-reveal > div {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* ---------- Overview Sheet Elements ---------- */
+    .detail-hero {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .detail-poster {
+      width: 96px;
+      height: 142px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      flex: none;
+    }
+
+    .detail-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .detail-title {
+      margin: 6px 0 4px;
+      font: 700 20px/25px var(--font);
+      color: var(--ink);
+    }
+
+    .detail-meta {
+      font: 500 13px/18px var(--font);
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .detail-score-box {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--r-sm);
+      background: var(--surface-elevated);
+      border: 1px solid var(--line);
+    }
+
+    .detail-score-box .big {
+      font: 700 18px/1 var(--font);
+    }
+
+    .detail-score-box span {
+      font: 600 12px/1 var(--font);
+      color: var(--ink-secondary);
+    }
+
+    .bar-row-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--gold);
+      transition: width 0.25s var(--ease-out);
+    }
+
+    .review-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 14px 16px;
+      font: 400 14px/21px var(--font);
+      color: var(--ink-secondary);
+    }
+
+    /* ---------- Toast & Spinner ---------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(92px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 14px);
+      z-index: 80;
+      max-width: min(440px, calc(100vw - 32px));
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 18px;
+      border-radius: var(--r-lg);
+      background: var(--surface-elevated);
+      border: 1px solid var(--gold-border);
+      color: var(--ink);
+      font: 600 14px/19px var(--font);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.24s var(--ease-out);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: none;
+    }
+
+    .toast button {
+      pointer-events: auto;
+      min-height: 36px;
+      padding: 0 4px;
+    }
+
+    .toast button {
+      border: 0;
+      background: transparent;
+      color: var(--gold);
+      font: 700 14px var(--font);
+      padding: 0;
+      white-space: nowrap;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .spinner {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      margin-top: -8px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-tint);
+      border-top-color: var(--gold);
+      animation: spin 0.75s linear infinite;
+    }
+
+    /* ---------- Touch reliability ---------- */
+    html { touch-action: manipulation; }
+    .media-card { -webkit-touch-callout: none; }
+    .media-card:active { background: var(--surface-elevated); }
+    .poster-box img { pointer-events: none; -webkit-user-drag: none; }
+    .pop button:active { background: rgba(255, 255, 255, 0.08); }
+
+    /* ---------- Polish: icons, motion ---------- */
+    .star-i { display: block; fill: transparent; transition: fill 0.24s var(--ease-out), transform 0.34s var(--ease-out); }
+    .star-i.on { fill: currentColor; }
+    .fav-btn.active .star-i, .swipe-act-btn.active .star-i { transform: scale(1.1); }
+    .fav-corner span { top: 6px; right: 7px; line-height: 0; text-shadow: none; }
+    .btn { transition: filter 0.16s ease, background 0.22s ease, color 0.22s ease, border-color 0.22s ease, opacity 0.2s ease; }
+    .btn-ghost.fav-on { color: var(--gold); border-color: var(--gold-border); background: var(--gold-tint); }
+    .fav-flag {
+      display: inline-flex; align-items: center; gap: 4px; height: 20px; vertical-align: top;
+      max-width: 0; margin-left: 0; opacity: 0; overflow: hidden; white-space: nowrap;
+      color: var(--gold); font: 600 11px/20px var(--font);
+      transition: max-width 0.34s var(--ease-out), margin 0.34s var(--ease-out), opacity 0.26s ease;
+    }
+    .fav-flag.on { max-width: 96px; margin-left: 8px; opacity: 1; }
+    .poster-tile.ph::before {
+      content: ''; width: 32px; height: 32px; background: currentColor; opacity: 0.85;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2.5'/%3E%3Cpath d='M7 3v18M17 3v18M3 12h18M3 7.5h4M3 16.5h4M17 7.5h4M17 16.5h4'/%3E%3C/svg%3E") center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2.5'/%3E%3Cpath d='M7 3v18M17 3v18M3 12h18M3 7.5h4M3 16.5h4M17 7.5h4M17 16.5h4'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    .score-num { transition: color 0.26s ease; }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    .feed.anim .swipe-item-wrap { animation: cardIn 0.36s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 38ms); }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .preview-poster img { animation: fadeIn 0.32s ease; }
+    @keyframes barGrow { from { width: 0; } }
+    .bar-fill { animation: barGrow 0.7s var(--ease-out); }
+    .sheet-body { transition: opacity 0.26s ease; }
+
+    .sug-item { min-height: 66px; }
+    .sug-thumb.ph { display: grid; place-items: center; color: var(--gold); background: var(--surface); }
+    .sug-thumb.ph::before {
+      content: ''; width: 20px; height: 20px; background: currentColor; opacity: 0.8;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2.5'/%3E%3Cpath d='M7 3v18M17 3v18M3 12h18M3 7.5h4M3 16.5h4M17 7.5h4M17 16.5h4'/%3E%3C/svg%3E") center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2.5'/%3E%3Cpath d='M7 3v18M17 3v18M3 12h18M3 7.5h4M3 16.5h4M17 7.5h4M17 16.5h4'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
+    .sug-extra { font: 400 11px/15px var(--font); color: var(--mute); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.85; }
+    .sug-state { padding: 18px 16px; text-align: center; color: var(--mute); font: 500 13px/19px var(--font); }
+    .kbd-note { font: 500 12px/17px var(--font); color: var(--mute); }
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--mute); transition: background 0.3s ease; }
+    .status-dot.on { background: var(--tier-high); }
+
+    /* ---------- Thumb-only slider (page scroll never moves it) ---------- */
+    .slider-ui { position: relative; height: 36px; margin: -2px 0; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+    .slider-rail { position: absolute; left: 12px; right: 12px; top: 0; bottom: 0; }
+    .slider-track { position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
+    .slider-fill { height: 100%; width: var(--p, 0%); background: var(--gold); border-radius: 999px; }
+    .slider-thumb { position: absolute; top: 50%; left: var(--p, 0%); width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--gold); border: 3px solid #0D0E10; touch-action: pan-y; outline: none; transition: transform 0.18s ease; }
+    .slider-thumb::before { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
+    .slider-thumb:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .slider-ui.dragging .slider-thumb { transform: scale(1.12); }
+
+    .inp.attn { border-color: var(--gold); background: var(--surface-hover); }
+    .inp.attn:focus { animation: none; }
+
+    .fab svg { width: 32px; height: 32px; }
+    .fab > span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--gold); color: #0D0E10; transition: background 0.16s ease; }
+
+    /* button extends under the card so rounded corners show the same color */
+    .swipe-act-btn.fav-act { flex: 0 0 80px; padding-left: 24px; }
+    .swipe-act-btn.edit-act { flex: 0 0 56px; }
+    .swipe-act-btn.del-act { flex: 0 0 56px; background: var(--danger); color: #FFFFFF; box-shadow: none; }
+    .swipe-act-btn.del-act:active { background: #DC2626; color: #FFFFFF; }
+
+    /* chips never scroll sideways while a card is swiped or in select mode */
+    .feed.lock-pills .cat-pills { overflow-x: hidden; touch-action: pan-y; }
+
+    /* favorite animations */
+    .fav-corner { transform-origin: 100% 0; }
+    .fav-corner.pop-in { animation: favIn 0.42s var(--ease-out) 0.04s both; }
+    .fav-corner.pop-out { animation: favOut 0.28s ease-in forwards; }
+    @keyframes favIn { from { transform: scale(0); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes favOut { to { transform: scale(0); opacity: 0; } }
+    @keyframes starPop { 0% { transform: scale(0.8); } 45% { transform: scale(1.45); } 100% { transform: scale(1.1); } }
+    .star-i.star-pop { animation: starPop 0.5s var(--ease-out); }
+
+    /* settings accordions */
+    .settings-card.acc { padding: 0; gap: 0; overflow: hidden; }
+    .acc-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      width: 100%; min-height: 58px; padding: 0 16px 0 18px; border: 0; background: transparent;
+      color: var(--ink); font: 700 16px/22px var(--font); text-align: left;
+    }
+    .acc-head:active { background: rgba(255, 255, 255, 0.04); }
+    .acc-head .chev-i { flex: none; color: var(--mute); transition: transform 0.28s var(--ease-out), color 0.18s ease; }
+    .acc.open .acc-head .chev-i { transform: rotate(180deg); color: var(--gold); }
+    .acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.34s var(--ease-out); }
+    .acc.open .acc-body { grid-template-rows: 1fr; }
+    .acc-inner {
+      min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 12px;
+      padding: 0 18px; opacity: 0; visibility: hidden;
+      transition: opacity 0.22s ease, padding 0.34s var(--ease-out), visibility 0s 0.34s;
+    }
+    .acc.open .acc-inner { padding: 0 18px 18px; opacity: 1; visibility: visible; transition-delay: 0s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.5s !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+    <header class="topbar" id="topbar">
+      <div class="bar-swap">
+        <!-- Normal Header Row -->
+        <div class="bar-row" id="barRow">
+          <div class="brand-group">
+            <button type="button" class="yellow-round-btn" id="brandBtn" aria-label="Vizionate Acasă">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="18" x="3" y="3" rx="2.5"/><path d="M7 3v18"/><path d="M17 3v18"/><path d="M3 12h18"/><path d="M3 7.5h4"/><path d="M3 16.5h4"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/>
+              </svg>
+            </button>
+            <h1 class="app-title">Vizionate</h1>
+          </div>
+
+          <button type="button" class="icon-btn" id="menuBtn" aria-label="Setări">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Multi-Select Action Bar -->
+        <div class="sel-row" id="selRow" aria-hidden="true">
+          <button type="button" class="icon-btn" data-act="sel-cancel" aria-label="Anulează selecția">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+          </button>
+          <span class="sel-count" id="selCount" aria-live="polite">1 selectat</span>
+          <div class="sel-actions">
+            <button type="button" class="sel-all-btn" data-act="sel-all">Selectează tot</button>
+            <button type="button" class="icon-btn" data-act="sel-delete" aria-label="Șterge selecția" style="color:var(--danger);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seen / Want-to-watch toggle -->
+      <div class="tab-switch" id="tabSwitch" data-tab="seen" role="tablist" aria-label="Listă">
+        <button type="button" role="tab" id="tabSeen" class="active" aria-selected="true" data-act="set-tab" data-tab="seen">Văzute <span class="tab-count" id="cntSeen">0</span></button>
+        <button type="button" role="tab" id="tabWant" aria-selected="false" data-act="set-tab" data-tab="want">De văzut <span class="tab-count" id="cntWant">0</span></button>
+      </div>
+
+    </header>
+
+    <div class="filters" id="filtersBlock">
+      <!-- Top Search Bar (English & Romanian Titles + Reviews) -->
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+        </span>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Caută în listă"
+          autocomplete="off"
+          aria-label="Caută în listă"
+        />
+        <button type="button" class="clear-x" id="clearSearchBtn" aria-label="Șterge căutarea" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Filter Pill & Sort Round Button -->
+      <div class="tools" id="toolsRow">
+        <div class="pop-wrap">
+          <button type="button" class="chip-btn" id="filterBtn" aria-haspopup="menu" aria-expanded="false">
+            <span id="filterLabel">Toate titlurile</span>
+            <svg class="chev-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
+          <div class="pop pop-left" id="filterPop" role="menu"></div>
+        </div>
+
+        <div class="tools-right">
+        <button type="button" class="round-btn" id="randBtn" data-act="random-pick" aria-label="Alege-mi un titlu la întâmplare" hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/></svg>
+        </button>
+        <div class="pop-wrap">
+          <button type="button" class="round-btn" id="sortBtn" aria-label="Sortează" aria-haspopup="menu" aria-expanded="false">
+            <svg class="sort-i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>
+            </svg>
+          </button>
+          <div class="pop pop-right" id="sortPop" role="menu"></div>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Cards List -->
+    <main class="feed" id="feed"></main>
+  </div>
+
+  <!-- Slide-Over Settings Screen -->
+  <div id="subHost" aria-hidden="true">
+    <section id="screen-sub" aria-label="Setări"></section>
+  </div>
+
+  <!-- Floating Action Button (Bottom Right) -->
+  <button type="button" class="fab" id="fabAdd" aria-label="Adaugă titlu">
+    <span>
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+    </span>
+  </button>
+
+  <!-- Bottom Sheet Host -->
+  <div id="sheetRoot"></div>
+
+  <!-- Toast Bar -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const $ = (s, r = document) => r.querySelector(s);
+      const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+      const norm = t => String(t || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const nf1 = new Intl.NumberFormat('ro-RO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      const fmtScore = n => nf1.format(Number(n) || 0);
+      const starSvg = (on, size = 18) => `<svg class="star-i ${on ? 'on' : ''}" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.52l-5.88 3.09 1.12-6.55L2.48 9.42l6.58-.96L12 2.5z"/></svg>`;
+
+      function tierClass(score) {
+        const v = Number(score) || 0;
+        if (v >= 7.5) return 'tier-high';
+        if (v >= 5.0) return 'tier-mid';
+        return 'tier-low';
+      }
+
+      const WATCHLIST_KEY = 'vizionate_data_v1';
+      const CATS_KEY = 'vizionate_cats_v1';
+
+      const DEFAULT_CATEGORIES = [
+        { id: 'storyline', emoji: '📖', name: 'Scenariu', kind: 'video' },
+        { id: 'quality', emoji: '🎬', name: 'Vizual', kind: 'video' },
+        { id: 'acting', emoji: '🎭', name: 'Actorie', kind: 'video' },
+        { id: 'pacing', emoji: '⚡', name: 'Ritm', kind: 'video' }
+      ];
+
+      const DEFAULT_BOOK_CATEGORIES = [
+        { id: 'bk_story', emoji: '📖', name: 'Poveste', kind: 'book' },
+        { id: 'bk_style', emoji: '✍️', name: 'Stil', kind: 'book' },
+        { id: 'bk_chars', emoji: '👥', name: 'Personaje', kind: 'book' },
+        { id: 'bk_pace', emoji: '⚡', name: 'Ritm', kind: 'book' }
+      ];
+
+      // Romanian <-> English search translation map for live online search & matching
+      const RO_TO_EN = {
+        'omul paianjen': 'Spider-Man',
+        'paianjen': 'Spider-Man',
+        'odiseea': 'The Odyssey',
+        'urzeala tronurilor': 'Game of Thrones',
+        'nasul': 'The Godfather',
+        'inchisoarea ingerilor': 'The Shawshank Redemption',
+        'cernobil': 'Chernobyl',
+        'parazit': 'Parasite',
+        'inceputul': 'Inception',
+        'cavalerul negru': 'The Dark Knight',
+        'strainii': 'Stranger Things',
+        'intuneric': 'Dark',
+        'separare': 'Severance',
+        'ultimii dintre noi': 'The Last of Us',
+        'gambitul damei': "The Queen's Gambit"
+      };
+
+      const EN_TO_RO_HINT = {
+        'spider man': 'omul paianjen',
+        'the odyssey': 'odiseea',
+        'game of thrones': 'urzeala tronurilor',
+        'the godfather': 'nasul',
+        'the shawshank redemption': 'inchisoarea ingerilor',
+        'chernobyl': 'cernobil',
+        'parasite': 'parazit',
+        'inception': 'inceputul',
+        'the dark knight': 'cavalerul negru',
+        'stranger things': 'strainii',
+        'dark': 'intuneric',
+        'severance': 'separare',
+        'the last of us': 'ultimii dintre noi',
+        'the queen s gambit': 'gambitul damei'
+      };
+
+      const STARTER_ITEMS = [
+        {
+          id: 'item-1',
+          title: 'Dune: Part Two',
+          type: 'movie',
+          year: '2024',
+          runtimeOrSeasons: '2h 46m',
+          poster: 'https://is1-ssl.mzstatic.com/image/thumb/Video221/v4/45/1b/08/451b0836-214e-0953-d512-b0b7a5eb425b/pr_source.lsr/600x600bb.jpg',
+          scores: { storyline: 8.5, quality: 9.5, acting: 8.5, pacing: 8.5 },
+          overall: 8.8,
+          review: 'Imagine impresionantă, sunet copleșitor și ritm susținut pe tot parcursul.',
+          favorite: true,
+          createdAt: Date.now() - 86400000 * 2
+        },
+        {
+          id: 'item-2',
+          title: 'Chernobyl',
+          type: 'series',
+          year: '2019',
+          runtimeOrSeasons: '1 sezon (5 ep.)',
+          poster: 'https://static.tvmaze.com/uploads/images/medium_portrait/193/482599.jpg',
+          scores: { storyline: 9.5, quality: 9.5, acting: 9.5, pacing: 9.0 },
+          overall: 9.4,
+          review: 'Tensiune constantă și o dramă istorică foarte bine construită.',
+          favorite: true,
+          createdAt: Date.now() - 86400000 * 5
+        },
+        {
+          id: 'item-3',
+          title: 'Spider-Man: Into the Spider-Verse',
+          type: 'movie',
+          year: '2018',
+          runtimeOrSeasons: '1h 57m',
+          poster: 'https://is1-ssl.mzstatic.com/image/thumb/Video125/v4/54/9c/83/549c83c5-4068-7a99-98c0-94b208374a66/pr_source.lsr/600x600bb.jpg',
+          scores: { storyline: 9.0, quality: 10.0, acting: 8.5, pacing: 9.0 },
+          overall: 9.1,
+          review: 'Stil vizual unic, energie excelentă și coloană sonoră grozavă.',
+          favorite: false,
+          createdAt: Date.now() - 86400000 * 8
+        }
+      ];
+
+      const typeName = t => (t === 'series' ? 'Serial' : t === 'book' ? 'Carte' : 'Film');
+      const META_PH = { movie: 'Durată', series: 'Sezoane', book: 'Autor' };
+
+      const FILTERS = [
+        ['all', 'Toate titlurile'],
+        ['movie', 'Filme'],
+        ['series', 'Seriale'],
+        ['book', 'Cărți'],
+        ['favorites', 'Favorite'],
+        ['8plus', 'Notă 8+']
+      ];
+
+      const SORTS = [
+        ['overall-desc', 'Cele mai bine cotate'],
+        ['overall-asc', 'Cele mai slab cotate'],
+        ['alpha', 'Titlu (A–Z)'],
+        ['recent', 'Recent adăugate']
+      ];
+
+      let categories = [];
+      let watchlist = [];
+      let state = {
+        tab: 'seen',
+        filter: 'all',
+        sort: 'recent',
+        sortRotated: false,
+        search: '',
+        settingsOpen: false
+      };
+
+      let selectMode = {
+        active: false,
+        ids: new Set()
+      };
+
+      let openSwipedId = null;
+      let suppressUntil = 0;
+
+      function syncFeedLock() {
+        const f = document.getElementById('feed');
+        if (f) f.classList.toggle('lock-pills', Boolean(openSwipedId) || selectMode.active);
+      }
+
+      function closeAllSwipes(fromBack = false) {
+        const had = openSwipedId !== null;
+        openSwipedId = null;
+        document.querySelectorAll('.media-card[style*="translate"]').forEach(c => { c.style.transform = ''; });
+        syncFeedLock();
+        if (had && !fromBack) navRemove('swipe');
+      }
+
+      function openSwipe(id) {
+        if (openSwipedId === id) return;
+        if (openSwipedId) {
+          document.querySelectorAll('.media-card[style*="translate"]').forEach(c => {
+            if (c.dataset.id !== id) c.style.transform = '';
+          });
+          openSwipedId = id;
+        } else {
+          openSwipedId = id;
+          navPush('swipe', () => closeAllSwipes(true));
+        }
+        syncFeedLock();
+      }
+
+      let formState = {
+        type: 'movie',
+        favorite: false,
+        snapshot: '',
+        isDirty: false
+      };
+
+      let suggestTimer = null;
+      let toastTimer = null;
+      let pendingConfirm = null;
+
+      const catKind = type => (type === 'book' ? 'book' : 'video');
+      const catsFor = type => categories.filter(c => (c.kind || 'video') === catKind(type));
+
+      function computeOverall(scoresMap, type = 'movie') {
+        const cats = catsFor(type);
+        if (!cats.length) return 0;
+        const vals = cats.map(c => Number(scoresMap?.[c.id] ?? 8.0));
+        const avg = vals.reduce((sum, v) => sum + v, 0) / cats.length;
+        return Number(avg.toFixed(1));
+      }
+
+      function ensureCategoryKinds() {
+        categories.forEach(c => { if (c.kind !== 'book') c.kind = 'video'; });
+        if (!categories.some(c => c.kind === 'video')) categories.push(...DEFAULT_CATEGORIES.map(c => ({ ...c })));
+        if (!categories.some(c => c.kind === 'book')) categories.push(...DEFAULT_BOOK_CATEGORIES.map(c => ({ ...c })));
+      }
+
+      // books used to share the film categories: carry their notes over by position
+      function migrateBookScores(item) {
+        if (item.type !== 'book') return;
+        const bookCats = catsFor('book');
+        const scores = item.scores || (item.scores = {});
+        if (bookCats.some(c => typeof scores[c.id] === 'number')) return;
+        const videoCats = catsFor('movie');
+        bookCats.forEach((c, i) => {
+          const v = videoCats[i] && scores[videoCats[i].id];
+          if (typeof v === 'number') scores[c.id] = v;
+        });
+      }
+
+      function loadCategories() {
+        try {
+          const raw = localStorage.getItem(CATS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              categories = parsed;
+              ensureCategoryKinds();
+              saveCategories();
+              return;
+            }
+          }
+        } catch (err) {
+          console.error('Eroare la citirea categoriilor:', err);
+        }
+        categories = [...DEFAULT_CATEGORIES, ...DEFAULT_BOOK_CATEGORIES].map(c => ({ ...c }));
+        saveCategories();
+      }
+
+      function saveCategories() {
+        try {
+          localStorage.setItem(CATS_KEY, JSON.stringify(categories));
+        } catch (err) {
+          console.error('Eroare la salvarea categoriilor:', err);
+        }
+      }
+
+      function loadWatchlist() {
+        try {
+          const raw = localStorage.getItem(WATCHLIST_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              watchlist = parsed.map(item => {
+                const scores = { ...(item.scores || {}) };
+                migrateBookScores({ type: item.type, scores });
+                catsFor(item.type).forEach(c => {
+                  if (typeof scores[c.id] !== 'number') scores[c.id] = 8.0;
+                });
+                if (item.type === 'book' && item.runtimeOrSeasons) item.runtimeOrSeasons = String(item.runtimeOrSeasons).split('·').map(x => x.trim()).filter(x => x && !/pag\.?$/i.test(x)).join(' · ');
+                return {
+                  ...item,
+                  scores,
+                  overall: computeOverall(scores, item.type)
+                };
+              });
+              return;
+            }
+          }
+        } catch (err) {
+          console.error('Eroare la citirea listei:', err);
+        }
+        watchlist = STARTER_ITEMS.map(item => ({
+          ...item,
+          scores: { ...item.scores },
+          overall: computeOverall(item.scores, item.type)
+        }));
+        saveWatchlist();
+      }
+
+      function saveWatchlist() {
+        try {
+          localStorage.setItem(WATCHLIST_KEY, JSON.stringify(watchlist));
+        } catch (err) {
+          console.error('Eroare la salvarea listei:', err);
+        }
+      }
+
+      /* =====================================================================
+         BILINGUAL SEARCH (EN & RO), FILTER & SORT
+         ===================================================================== */
+      function matchesBilingualQuery(item, rawQuery) {
+        const q = norm(rawQuery);
+        if (!q) return true;
+        const nTitle = norm(item.title);
+        const roAlias = EN_TO_RO_HINT[nTitle] || '';
+        const enAlias = RO_TO_EN[q] || '';
+        const combined = `${nTitle} ${roAlias} ${enAlias} ${norm(item.year || '')} ${norm(item.review || '')}`;
+        return combined.includes(q) || (enAlias && nTitle.includes(norm(enAlias)));
+      }
+
+      function getVisibleItems() {
+        const list = watchlist.filter(item => {
+          if ((item.status === 'want') !== (state.tab === 'want')) return false;
+          if (state.filter === 'movie' && item.type !== 'movie') return false;
+          if (state.filter === 'series' && item.type !== 'series') return false;
+          if (state.filter === 'book' && item.type !== 'book') return false;
+          if (state.filter === 'favorites' && !item.favorite) return false;
+          if (state.filter === '8plus' && Number(item.overall) < 8.0) return false;
+          return matchesBilingualQuery(item, state.search);
+        });
+
+        list.sort((a, b) => {
+          switch (state.sort) {
+            case 'overall-desc':
+              return b.overall - a.overall;
+            case 'overall-asc':
+              return a.overall - b.overall;
+            case 'alpha':
+              return a.title.localeCompare(b.title, 'en');
+            case 'recent':
+            default:
+              return (b.createdAt || 0) - (a.createdAt || 0);
+          }
+        });
+
+        return list;
+      }
+
+      /* =====================================================================
+         POPOVERS
+         ===================================================================== */
+      function closePopovers() {
+        ['#filterPop', '#sortPop'].forEach(sel => {
+          const pop = $(sel);
+          if (pop) pop.classList.remove('open');
+        });
+        ['#filterBtn', '#sortBtn'].forEach(sel => {
+          const btn = $(sel);
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      function togglePopover(popSelector, btnSelector, options, currentVal, actName) {
+        const pop = $(popSelector);
+        const btn = $(btnSelector);
+        if (!pop || !btn) return;
+        const wasOpen = pop.classList.contains('open');
+        closePopovers();
+        if (wasOpen) return;
+
+        pop.innerHTML = options.map(([val, label]) => {
+          const selected = currentVal === val;
+          return `
+            <button type="button" role="menuitemradio" aria-checked="${selected}" data-act="${actName}" data-val="${esc(val)}">
+              <span class="grow">${esc(label)}</span>
+              ${selected ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        void pop.offsetWidth;
+        pop.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+
+      /* =====================================================================
+         MULTI-SELECT MODE
+         ===================================================================== */
+      function syncSelectUi() {
+        syncFeedLock();
+        const topbar = $('#topbar');
+        const selRow = $('#selRow');
+        const countEl = $('#selCount');
+        const fab = $('#fabAdd');
+
+        topbar.classList.toggle('selecting', selectMode.active);
+        selRow.setAttribute('aria-hidden', String(!selectMode.active));
+        countEl.textContent = `${selectMode.ids.size} ${selectMode.ids.size === 1 ? 'selectat' : 'selectate'}`;
+        fab.classList.toggle('hidden-fab', selectMode.active || state.settingsOpen);
+
+        document.querySelectorAll('.media-card[data-id]').forEach(card => {
+          const picked = selectMode.active && selectMode.ids.has(card.dataset.id);
+          card.classList.toggle('selected', picked);
+        });
+      }
+
+      function enterSelectMode(id) {
+        const swipeLayer = navStack.find(x => x.name === 'swipe');
+        closeAllSwipes(true);
+        closePopovers();
+        if (!selectMode.active) {
+          if (swipeLayer) { swipeLayer.name = 'select'; swipeLayer.close = () => exitSelectMode(true); }
+          else navPush('select', () => exitSelectMode(true));
+        } else if (swipeLayer) navRemove('swipe');
+        selectMode.active = true;
+        syncFeedLock();
+        selectMode.ids = new Set(id ? [id] : []);
+        syncSelectUi();
+      }
+
+      function toggleSelectId(id) {
+        if (!id) return;
+        if (selectMode.ids.has(id)) selectMode.ids.delete(id);
+        else selectMode.ids.add(id);
+        if (selectMode.ids.size === 0) exitSelectMode();
+        else syncSelectUi();
+      }
+
+      function exitSelectMode(fromBack = false) {
+        const was = selectMode.active;
+        selectMode.active = false;
+        selectMode.ids.clear();
+        syncSelectUi();
+        if (was && !fromBack) navRemove('select');
+      }
+
+      async function deleteSelectedItems() {
+        const ids = [...selectMode.ids];
+        if (!ids.length) return;
+        const removed = watchlist.filter(item => ids.includes(item.id));
+        if (!removed.length) return;
+
+        const n = removed.length;
+        const ok = await confirmSheet({
+          title: n === 1 ? 'Ștergi titlul?' : `Ștergi ${n} titluri selectate?`,
+          text: n === 1
+            ? `„${removed[0].title}” va fi scos din lista ta.`
+            : 'Titlurile selectate vor fi scoase din lista ta.',
+          okLabel: n === 1 ? 'Șterge titlul' : `Șterge (${n})`
+        });
+
+        if (!ok) return;
+
+        const idSet = new Set(ids);
+        watchlist = watchlist.filter(item => !idSet.has(item.id));
+        exitSelectMode();
+        saveWatchlist();
+        renderFeed();
+
+        showToast(n === 1 ? `„${removed[0].title}” a fost șters` : `${n} titluri șterse`, {
+          label: 'Anulează',
+          fn: () => {
+            watchlist = [...removed, ...watchlist.filter(x => !idSet.has(x.id))];
+            saveWatchlist();
+            renderFeed();
+          }
+        });
+      }
+
+      /* =====================================================================
+         RENDER MAIN FEED & RIGHT-TO-LEFT SWIPE ACTIONS
+         ===================================================================== */
+      const tabPrefs = { seen: { filter: 'all', sort: 'recent', search: '' }, want: { filter: 'all', sort: 'recent', search: '' } };
+
+      function setTab(tab) {
+        if (state.tab === tab) return;
+        tabPrefs[state.tab] = { filter: state.filter, sort: state.sort, search: state.search };
+        Object.assign(state, tabPrefs[tab]);
+        const si = $('#searchInput');
+        if (si) si.value = state.search;
+        const cb = $('#clearSearchBtn');
+        if (cb) cb.hidden = state.search.length === 0;
+        if (selectMode.active) exitSelectMode();
+        closeAllSwipes();
+        closePopovers();
+        state.tab = tab;
+        if (tab === 'want' && ['favorites', '8plus'].includes(state.filter)) state.filter = 'all';
+        if (tab === 'want' && ['overall-desc', 'overall-asc'].includes(state.sort)) state.sort = 'recent';
+        syncTabUi();
+        renderFeed(true);
+        window.scrollTo({ top: 0 });
+      }
+
+      function syncTabUi() {
+        const sw = $('#tabSwitch');
+        if (!sw) return;
+        sw.dataset.tab = state.tab;
+        ['seen', 'want'].forEach(t => {
+          const b = $(t === 'seen' ? '#tabSeen' : '#tabWant');
+          b.classList.toggle('active', state.tab === t);
+          b.setAttribute('aria-selected', String(state.tab === t));
+        });
+        const ws = watchlist.filter(x => x.status === 'want').length;
+        const rb = $('#randBtn');
+        if (rb) rb.hidden = state.tab !== 'want';
+        $('#cntWant').textContent = ws;
+        $('#cntSeen').textContent = watchlist.length - ws;
+      }
+
+      function renderFeed(animate = false) {
+        syncTabUi();
+        const fObj = FILTERS.find(f => f[0] === state.filter) || FILTERS[0];
+        $('#filterLabel').textContent = fObj[1];
+
+        const feedEl = $('#feed');
+        feedEl.classList.toggle('anim', animate);
+        const list = getVisibleItems();
+
+        if (!list.length) {
+          const filtered = state.search.trim() !== '' || state.filter !== 'all';
+          feedEl.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-orb">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="18" height="18" x="3" y="3" rx="2.5"/><path d="M7 3v18"/><path d="M17 3v18"/><path d="M3 12h18"/>
+                </svg>
+              </div>
+              <h3>${filtered ? 'Niciun rezultat găsit' : (state.tab === 'want' ? 'Nimic în lista De văzut' : 'Niciun titlu în listă')}</h3>
+              <p>${filtered ? 'Încearcă un alt termen în engleză sau română ori resetează filtrul.' : (state.tab === 'want' ? 'Apasă „+” pentru a salva filme, seriale sau cărți pe care vrei să le vezi.' : 'Apasă „+” pentru a adăuga primul film, serial sau carte.')}</p>
+              ${filtered ? `<button type="button" class="btn btn-ghost" style="height:40px;font-size:13.5px" data-act="reset-filters">Resetează filtrul</button>` : ''}
+            </div>
+          `;
+          return;
+        }
+
+        feedEl.innerHTML = list.map((item, idx) => {
+          const typeLabel = typeName(item.type);
+          const initial = esc((item.title || '?').trim().charAt(0).toUpperCase());
+          const posterHtml = item.poster
+            ? `<img src="${esc(item.poster)}" alt="${esc(item.title)}" loading="lazy" decoding="async" onerror="this.outerHTML='<div class=\\'poster-tile\\'>${initial}</div>'" />`
+            : `<div class="poster-tile">${initial}</div>`;
+
+          const overallTier = tierClass(item.overall);
+          const isPicked = selectMode.active && selectMode.ids.has(item.id);
+          const isSwiped = openSwipedId === item.id;
+          const want = item.status === 'want';
+
+          const metaParts = [];
+          if (item.year) metaParts.push(esc(item.year));
+
+          const catChipsHtml = catsFor(item.type).map(cat => {
+            const val = Number(item.scores?.[cat.id] ?? 8.0);
+            return `<span class="mini-pill">${esc(cat.emoji)} ${esc(cat.name)} <strong>${fmtScore(val)}</strong></span>`;
+          }).join('');
+
+          return `
+            <div class="swipe-item-wrap" data-swipe-id="${esc(item.id)}" style="--i:${Math.min(idx, 8)}">
+              <article
+                class="media-card ${isPicked ? 'selected' : ''}"
+                style="${isSwiped ? 'transform:translateX(-168px);' : ''}"
+                role="button"
+                tabindex="0"
+                data-act="open-overview"
+                data-id="${esc(item.id)}"
+              >
+                ${item.favorite && !want ? `<div class="fav-corner" aria-label="Favorit"><span>${starSvg(true, 13)}</span></div>` : ''}
+                <div class="poster-box">
+                  ${posterHtml}
+                </div>
+
+                <div class="card-body">
+                  <div>
+                    <div class="card-top">
+                      <h2 class="card-title">${esc(item.title)}</h2>
+                      ${want ? '' : `<div class="score-pill" title="Scor general">
+                        <span class="score-num ${overallTier}">${fmtScore(item.overall)}</span><small>/10</small>
+                      </div>`}
+                    </div>
+
+                    <div class="meta-line">
+                      <span class="type-badge">${typeLabel}</span>
+                      ${metaParts.length ? `<span>· ${metaParts.join(' · ')}</span>` : ''}
+                    </div>
+
+                    ${want ? '' : item.review
+                      ? `<p class="review-snippet">„${esc(item.review)}”</p>`
+                      : `<p class="review-snippet empty">Fără recenzie adăugată</p>`}
+                  </div>
+
+                  ${want ? '' : `<div class="cat-pills">
+                    ${catChipsHtml}
+                  </div>`}
+                </div>
+              </article>
+
+              <div class="swipe-actions-underlay" aria-label="Acțiuni rapide">
+                ${want ? `<button type="button" class="swipe-act-btn seen-act" data-act="swipe-seen" data-id="${esc(item.id)}" aria-label="L-am văzut">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                </button>` : `<button type="button" class="swipe-act-btn fav-act ${item.favorite ? 'active' : ''}" data-act="swipe-fav" data-id="${esc(item.id)}" aria-label="${item.favorite ? 'Scoate din favorite' : 'Adaugă la favorite'}">
+                  ${starSvg(item.favorite, 20)}
+                </button>`}
+                <button type="button" class="swipe-act-btn edit-act" data-act="swipe-edit" data-id="${esc(item.id)}" aria-label="Editează">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>
+                  </svg>
+                </button>
+                <button type="button" class="swipe-act-btn del-act" data-act="swipe-delete" data-id="${esc(item.id)}" aria-label="Șterge">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                </button>
+              </div>
+              <div class="swipe-edge" aria-hidden="true"></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Card Right-to-Left Swipe & Long-Press Selection
+      (function initCardInteractions() {
+        const feedEl = $('#feed');
+        let lpTimer = null;
+        let dragState = null;
+
+        function clearLp() {
+          clearTimeout(lpTimer);
+          lpTimer = null;
+        }
+
+        function setCardX(card, x) {
+          card.style.transform = x === 0 ? '' : `translateX(${x}px)`;
+        }
+
+        feedEl.addEventListener('pointerdown', e => {
+          if (e.target.closest('.swipe-act-btn')) return;
+          const card = e.target.closest('.media-card[data-id]');
+          if (!card) return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+          const id = card.dataset.id;
+          suppressUntil = 0;
+          const onCatRow = Boolean(e.target.closest('.cat-pills'));
+
+          dragState = {
+            id,
+            card,
+            x0: e.clientX,
+            y0: e.clientY,
+            currentX: 0,
+            mode: null,
+            onCatRow,
+            baseX: openSwipedId === id ? -168 : 0
+          };
+
+          if (!selectMode.active && !onCatRow && openSwipedId !== id) {
+            clearLp();
+            lpTimer = setTimeout(() => {
+              dragState = null;
+              suppressUntil = Infinity;
+              enterSelectMode(id);
+            }, 300);
+          }
+        });
+
+        feedEl.addEventListener('pointermove', e => {
+          if (!dragState) return;
+          const dx = e.clientX - dragState.x0;
+          const dy = e.clientY - dragState.y0;
+
+          if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+            clearLp();
+          }
+
+          if (!dragState.mode) {
+            if (dragState.onCatRow) {
+              if (Math.abs(dy) > 10) dragState.mode = 'scroll';
+              return;
+            }
+            if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+              if (selectMode.active) return;
+              dragState.mode = 'swipe';
+              dragState.card.classList.add('swiping');
+              if (openSwipedId && openSwipedId !== dragState.id) {
+                const prev = feedEl.querySelector(`.media-card[data-id="${openSwipedId}"]`);
+                if (prev) setCardX(prev, 0);
+              }
+            } else if (Math.abs(dy) > 10) {
+              dragState.mode = 'scroll';
+            }
+          }
+
+          if (dragState.mode === 'swipe') {
+            const nextX = Math.max(-180, Math.min(0, dragState.baseX + dx));
+            dragState.currentX = nextX;
+            setCardX(dragState.card, nextX);
+          }
+        });
+
+        function finishPointer() {
+          clearLp();
+          if (suppressUntil === Infinity) suppressUntil = Date.now() + 400;
+          if (!dragState) return;
+          const d = dragState;
+          dragState = null;
+
+          if (d.mode === 'swipe') {
+            d.card.classList.remove('swiping');
+            const open = d.currentX < -70;
+            if (open) {
+              setCardX(d.card, -168);
+              openSwipe(d.id);
+            } else {
+              setCardX(d.card, 0);
+              closeAllSwipes();
+            }
+            d.card.dataset.swipedJustNow = '1';
+            setTimeout(() => {
+              delete d.card.dataset.swipedJustNow;
+            }, 120);
+          }
+        }
+
+        feedEl.addEventListener('pointerup', finishPointer);
+        feedEl.addEventListener('pointercancel', finishPointer);
+        feedEl.addEventListener('contextmenu', e => {
+          if (e.target.closest('.media-card')) e.preventDefault();
+        });
+      })();
+
+      /* =====================================================================
+         BOTTOM SHEETS WITH DRAG-DOWN FROM ANYWHERE
+         ===================================================================== */
+      function swapSheetContent(ov, title, bodyHtml) {
+        const sh = ov.querySelector('.sheet');
+        const body = ov.querySelector('#sheetBody');
+        const head = ov.querySelector('#sheetHead');
+        const t = ov.querySelector('.sheet-title');
+        const h0 = sh.getBoundingClientRect().height;
+        t.textContent = title;
+        body.style.transition = 'none';
+        body.style.opacity = '0';
+        body.innerHTML = bodyHtml;
+        body.scrollTop = 0;
+        head.classList.remove('scrolled');
+        sh.style.transition = 'none';
+        sh.style.height = 'auto';
+        const h1 = sh.getBoundingClientRect().height;
+        sh.style.height = h0 + 'px';
+        void sh.offsetHeight;
+        sh.style.transition = 'transform 0.32s var(--ease-sheet), height 0.36s var(--ease-out)';
+        body.style.transition = 'opacity 0.28s ease 0.05s';
+        sh.style.height = h1 + 'px';
+        body.style.opacity = '1';
+        clearTimeout(sh._swapTimer);
+        sh._swapTimer = setTimeout(() => {
+          sh.style.height = '';
+          sh.style.transition = '';
+          body.style.transition = '';
+          body.style.opacity = '';
+        }, 420);
+      }
+
+      function openSheet(title, bodyHtml) {
+        const root = $('#sheetRoot');
+        const cur = root.firstElementChild;
+        if (cur && cur.id === 'sheetOverlay' && cur.classList.contains('open')) {
+          swapSheetContent(cur, title, bodyHtml);
+          return;
+        }
+        root.innerHTML = `
+          <div class="sheet-overlay" id="sheetOverlay">
+            <div class="sheet" role="dialog" aria-modal="true" tabindex="-1">
+              <div class="sheet-head" id="sheetHead">
+                <span class="sheet-bar" aria-hidden="true"></span>
+                <button type="button" class="sheet-x" data-act="close-sheet" aria-label="Închide">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                  </svg>
+                </button>
+                <h3 class="sheet-title">${esc(title)}</h3>
+              </div>
+              <div class="sheet-body" id="sheetBody">${bodyHtml}</div>
+            </div>
+          </div>
+        `;
+
+        navPush('sheet', () => closeSheet(false, true));
+        document.body.style.overflow = 'hidden';
+        const ov = $('#sheetOverlay');
+        void ov.offsetWidth;
+        requestAnimationFrame(() => {
+          ov.classList.add('open');
+        });
+      }
+
+      function closeSheet(confirmed = false, fromBack = false) {
+        if (pendingConfirm) {
+          const resolver = pendingConfirm;
+          pendingConfirm = null;
+          resolver(confirmed);
+        }
+
+        const root = $('#sheetRoot');
+        const ov = root.firstElementChild;
+        if (!ov || !ov.classList.contains('sheet-overlay')) return;
+        if (ov.dataset.closing) return;
+        ov.dataset.closing = '1';
+        if (!fromBack) navRemove('sheet');
+
+        ov.style.pointerEvents = 'none';
+        if (!state.settingsOpen) {
+          document.body.style.overflow = '';
+        }
+        ov.classList.remove('open');
+
+        setTimeout(() => {
+          if (root.firstElementChild === ov) {
+            root.innerHTML = '';
+          }
+        }, 280);
+      }
+
+      function confirmSheet({ title, text, okLabel = 'Confirmă' }) {
+        return new Promise(resolve => {
+          if (pendingConfirm) pendingConfirm(false);
+          pendingConfirm = resolve;
+          openSheet(title, `
+            <p style="margin:4px 0 6px;text-align:center;color:var(--ink-secondary);font-size:14.5px;line-height:21px;">
+              ${esc(text)}
+            </p>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+              <button type="button" class="btn btn-danger-solid" data-act="confirm-yes">${esc(okLabel)}</button>
+              <button type="button" class="btn btn-ghost" data-act="close-sheet">Renunță</button>
+            </div>
+          `);
+        });
+      }
+
+      (function initSheetDragDown() {
+        let drag = null;
+
+        function beginDrag(sheetEl, x, y, canDrag, isMouse) {
+          drag = {
+            sheet: sheetEl,
+            overlay: sheetEl.parentElement,
+            x0: x,
+            y0: y,
+            samples: [{ y, t: performance.now() }],
+            velocity: 0,
+            offset: 0,
+            dragging: false,
+            aborted: false,
+            canDrag,
+            isMouse,
+            height: sheetEl.getBoundingClientRect().height || 420
+          };
+        }
+
+        function moveDrag(x, y, ev) {
+          if (!drag || drag.aborted) return;
+          const dy = y - drag.y0;
+          const dx = x - drag.x0;
+
+          if (!drag.dragging) {
+            if (Math.abs(dy) < 8 && Math.abs(dx) < 8) return;
+            if (!drag.canDrag || dy <= 0 || Math.abs(dx) > Math.abs(dy)) {
+              drag.aborted = true;
+              return;
+            }
+            drag.dragging = true;
+            drag.sheet.style.transition = 'none';
+            if (drag.overlay) drag.overlay.style.transition = 'none';
+          }
+
+          if (ev && ev.cancelable) ev.preventDefault();
+          const now = performance.now();
+          const off = Math.max(0, dy - 6);
+          drag.samples.push({ y, t: now });
+          while (drag.samples.length > 2 && now - drag.samples[0].t > 120) {
+            drag.samples.shift();
+          }
+          const first = drag.samples[0];
+          drag.velocity = (y - first.y) / Math.max(16, now - first.t);
+          drag.offset = off;
+
+          drag.sheet.style.transform = `translateY(${off}px)`;
+          if (drag.overlay) {
+            const alpha = (0.72 * (1 - Math.min(1, off / drag.height) * 0.85)).toFixed(3);
+            drag.overlay.style.background = `rgba(0, 0, 0, ${alpha})`;
+          }
+        }
+
+        function endDrag() {
+          if (!drag) return;
+          const d = drag;
+          drag = null;
+          if (!d.dragging) return;
+
+          if (d.overlay) {
+            d.overlay.style.transition = '';
+            d.overlay.style.background = '';
+          }
+
+          if (d.offset > 110 || (d.velocity > 0.6 && d.offset > 30)) {
+            d.sheet.style.transition = '';
+            d.sheet.style.transform = '';
+            closeSheet(false);
+          } else {
+            d.sheet.style.transition = 'transform 0.3s var(--ease-sheet)';
+            d.sheet.style.transform = '';
+            setTimeout(() => {
+              if (d.sheet.isConnected) d.sheet.style.transition = '';
+            }, 320);
+          }
+        }
+
+        document.addEventListener('touchstart', e => {
+          const sh = e.target.closest && e.target.closest('.sheet');
+          if (!sh || e.touches.length !== 1) {
+            drag = null;
+            return;
+          }
+          const body = sh.querySelector('.sheet-body');
+          const insideBody = Boolean(body && body.contains(e.target));
+          let canDrag = !insideBody || (body && body.scrollTop <= 0);
+          const ta = e.target.closest && e.target.closest('textarea, .sug-box');
+          if (ta && ta.scrollHeight > ta.clientHeight + 2 && ta.scrollTop > 0) {
+            canDrag = false;
+          }
+          if (e.target.closest('.sheet-x, .sheet-next, .slider-ui')) canDrag = false;
+          beginDrag(sh, e.touches[0].clientX, e.touches[0].clientY, canDrag, false);
+        }, { passive: true });
+
+        document.addEventListener('touchmove', e => {
+          if (!drag || drag.isMouse) return;
+          if (e.touches.length !== 1) {
+            drag.aborted = true;
+            return;
+          }
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY, e);
+        }, { passive: false });
+
+        document.addEventListener('touchend', () => {
+          if (drag && !drag.isMouse) endDrag();
+        });
+
+        document.addEventListener('touchcancel', () => {
+          if (drag && !drag.isMouse) endDrag();
+        });
+
+        document.addEventListener('pointerdown', e => {
+          if (e.pointerType !== 'mouse' || e.button !== 0) return;
+          const head = e.target.closest && e.target.closest('.sheet-head');
+          if (!head || e.target.closest('.sheet-x, .sheet-next')) return;
+          beginDrag(head.closest('.sheet'), e.clientX, e.clientY, true, true);
+        });
+
+        document.addEventListener('pointermove', e => {
+          if (drag && drag.isMouse) moveDrag(e.clientX, e.clientY, null);
+        });
+
+        document.addEventListener('pointerup', () => {
+          if (drag && drag.isMouse) endDrag();
+        });
+      })();
+
+      /* =====================================================================
+         OVERVIEW SHEET -> EDIT SHEET -> DELETE ONLY AFTER EDIT & CHANGES
+         ===================================================================== */
+      function toggleFavorite(id) {
+        const idx = watchlist.findIndex(x => x.id === id);
+        if (idx === -1) return;
+        watchlist[idx].favorite = !watchlist[idx].favorite;
+        saveWatchlist();
+        updateFavUi(id);
+      }
+
+      function updateFavUi(id) {
+        const it = watchlist.find(x => x.id === id);
+        if (!it) return;
+        const wrap = document.querySelector(`.swipe-item-wrap[data-swipe-id="${CSS.escape(id)}"]`);
+        if (wrap) {
+          const card = wrap.querySelector('.media-card');
+          let corner = card.querySelector('.fav-corner');
+          if (it.favorite) {
+            if (!corner) {
+              corner = document.createElement('div');
+              corner.className = 'fav-corner pop-in';
+              corner.setAttribute('aria-label', 'Favorit');
+              corner.innerHTML = `<span>${starSvg(true, 13)}</span>`;
+              card.prepend(corner);
+            } else {
+              corner.classList.remove('pop-out');
+            }
+          } else if (corner) {
+            corner.classList.remove('pop-in');
+            corner.classList.add('pop-out');
+            setTimeout(() => corner.remove(), 300);
+          }
+          const fb = wrap.querySelector('.fav-act');
+          if (fb) {
+            fb.classList.toggle('active', it.favorite);
+            fb.setAttribute('aria-label', it.favorite ? 'Scoate din favorite' : 'Adaugă la favorite');
+            const s = fb.querySelector('.star-i');
+            if (s) {
+              s.classList.toggle('on', it.favorite);
+              s.classList.remove('star-pop');
+              void s.getBoundingClientRect();
+              s.classList.add('star-pop');
+            }
+          }
+        }
+        if (state.filter === 'favorites' && !it.favorite) setTimeout(() => renderFeed(), 700);
+      }
+
+      function openOverviewSheet(id) {
+        const item = watchlist.find(x => x.id === id);
+        if (!item) return;
+
+        const typeLabel = typeName(item.type);
+        const initial = esc((item.title || '?').trim().charAt(0).toUpperCase());
+        const posterHtml = item.poster
+          ? `<img class="detail-poster" src="${esc(item.poster)}" alt="${esc(item.title)}" onerror="this.outerHTML='<div class=\\'detail-poster poster-tile\\'>${initial}</div>'" />`
+          : `<div class="detail-poster poster-tile">${initial}</div>`;
+
+        const tier = tierClass(item.overall);
+        const metaItems = [];
+        if (item.year) metaItems.push(esc(item.year));
+        if (item.runtimeOrSeasons) metaItems.push(esc(item.runtimeOrSeasons));
+
+        const barsHtml = catsFor(item.type).map(cat => {
+          const val = Number(item.scores?.[cat.id] ?? 8.0);
+          const pct = Math.max(0, Math.min(100, (val / 10) * 100));
+          return `
+            <div class="bar-row-item">
+              <div class="slider-lbl">
+                <span>${esc(cat.emoji)} ${esc(cat.name)}</span>
+                <span class="slider-val">${fmtScore(val)} / 10</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        openSheet('Prezentare', `
+          <div class="fav-corner sheet-corner ${item.favorite ? 'on' : ''}" aria-hidden="true"><span>${starSvg(true, 13)}</span></div>
+          <div class="detail-hero">
+            ${posterHtml}
+            <div class="detail-info">
+              <span class="type-badge">${typeLabel}</span>
+              <h2 class="detail-title">${esc(item.title)}</h2>
+              ${metaItems.length ? `<div class="detail-meta">${metaItems.join(' · ')}</div>` : ''}
+              <div class="detail-score-box">
+                <span class="big score-num ${tier}">${fmtScore(item.overall)}</span>
+                <span>/ 10 scor general</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rating-section">
+            <h4 class="sec-h">Note pe categorii</h4>
+            <div class="ratings-card">${barsHtml}</div>
+          </div>
+
+          <div class="review-plain">
+            <h4 class="sec-h">Recenzie</h4>
+            ${item.review
+              ? `<p class="rv-text">„${esc(item.review)}”</p>`
+              : `<p class="rv-text empty">Nu există recenzie scrisă.</p>`}
+          </div>
+
+          <div class="btn-row-2">
+            <button type="button" class="btn btn-ghost ${item.favorite ? 'fav-on' : ''}" data-act="toggle-fav-overview" data-id="${esc(item.id)}">
+              ${starSvg(item.favorite, 17)} Favorit
+            </button>
+            <button type="button" class="btn btn-gold" data-act="open-edit-from-overview" data-id="${esc(item.id)}">
+              Editează
+            </button>
+          </div>
+        `);
+      }
+
+      function readFormSignature() {
+        const title = ($('#fTitle')?.value || '').trim();
+        const type = formState.type;
+        const fav = Boolean(formState.favorite);
+        const year = ($('#fYear')?.value || '').trim();
+        const meta = ($('#fMeta')?.value || '').trim();
+        const poster = ($('#fPoster')?.value || '').trim();
+        const review = ($('#fReview')?.value || '').trim();
+        const scoreVals = catsFor(formState.type).map(c => {
+          const sl = $(`#sl_${c.id}`);
+          return sl ? parseFloat(sl.value) : 8.0;
+        });
+        return JSON.stringify({ title, type, fav, year, meta, poster, review, scoreVals });
+      }
+
+      function syncEditDeleteVisibility() {
+        const wrap = $('#deleteRevealWrap');
+        const form = $('#entryForm');
+        if (!wrap || !form) return;
+        const isExisting = Boolean(form.dataset.id);
+        formState.isDirty = isExisting && (readFormSignature() !== formState.snapshot);
+        wrap.classList.toggle('visible', isExisting);
+      }
+
+      function slidersMarkup(type, scoresMap) {
+        return catsFor(type).map(cat => {
+          const v = typeof scoresMap[cat.id] === 'number' ? scoresMap[cat.id] : 8.0;
+          return `
+            <div class="slider-row">
+              <div class="slider-lbl">
+                <span>${esc(cat.emoji)} ${esc(cat.name)}</span>
+                <span class="slider-val" id="val_${esc(cat.id)}">${fmtScore(v)} / 10</span>
+              </div>
+              <input id="sl_${esc(cat.id)}" class="imdb-slider" type="range" min="0" max="10" step="0.5" value="${v}" hidden />
+              <div class="slider-ui" id="ui_${esc(cat.id)}" data-for="sl_${esc(cat.id)}" style="--p:${v * 10}%">
+                <div class="slider-rail">
+                  <div class="slider-track"><div class="slider-fill"></div></div>
+                  <div class="slider-thumb" role="slider" tabindex="0" aria-label="${esc(cat.name)}" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${v}"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openEditOrAddSheet(editId = '', forceMode = '') {
+        const existing = editId ? watchlist.find(x => x.id === editId) : null;
+        const mode = existing
+          ? (existing.status === 'want' ? (forceMode === 'convert' ? 'convert' : 'want') : 'seen')
+          : (state.tab === 'want' ? 'want' : 'seen');
+        const isWantForm = mode === 'want';
+        formState.type = existing ? existing.type : 'movie';
+        formState.favorite = existing ? Boolean(existing.favorite) : false;
+        formState.isDirty = false;
+
+        const scoresMap = {};
+        categories.forEach(c => {
+          const val = existing?.scores?.[c.id];
+          scoresMap[c.id] = typeof val === 'number' ? val : 8.0;
+        });
+        formState.scoresAll = scoresMap;
+
+        const overallVal = computeOverall(scoresMap, formState.type);
+        const posterUrl = existing ? (existing.poster || '') : '';
+        const twoStep = !existing && mode === 'seen';
+
+        const slidersHtml = slidersMarkup(formState.type, scoresMap);
+
+
+        // Do NOT auto-focus #fTitle when opening so the mobile keyboard stays hidden until tapped
+        openSheet(mode === 'convert' ? 'Marchează ca văzut' : (existing ? 'Editează titlul' : (isWantForm ? 'Adaugă la De văzut' : 'Adaugă titlu')), `
+          <form id="entryForm" class="${twoStep ? 'two-step' : ''}" data-step="1" data-mode="${mode}" data-id="${existing ? esc(existing.id) : ''}" autocomplete="off" novalidate style="display:flex;flex-direction:column;gap:15px;">
+            <div class="step step1" style="display:flex;flex-direction:column;gap:15px;">
+            <div style="position:relative;">
+              <label class="lbl lbl-h">
+                Titlu <small id="titleHint"></small>
+                <div style="position:relative;">
+                  <input
+                    id="fTitle"
+                    class="inp ${existing ? '' : 'attn'}"
+                    type="text"
+                    value="${existing ? esc(existing.title) : ''}"
+                    placeholder="Începe să scrii titlul..."
+                    style="padding-right:38px;"
+                  />
+                  <span id="fSpinner" class="spinner" hidden></span>
+                </div>
+              </label>
+              <div id="fSuggestions" class="sug-box" role="listbox"><div class="sug-inner" id="fSugInner"></div></div>
+            </div>
+
+                <div class="seg-row">
+                  <div class="seg-switch" id="segType" data-type="${formState.type}" role="group" aria-label="Tip">
+                    <button type="button" id="btnTypeMovie" class="${formState.type === 'movie' ? 'active' : ''}" data-act="set-type" data-type="movie">Film</button>
+                    <button type="button" id="btnTypeSeries" class="${formState.type === 'series' ? 'active' : ''}" data-act="set-type" data-type="series">Serial</button>
+                    <button type="button" id="btnTypeBook" class="${formState.type === 'book' ? 'active' : ''}" data-act="set-type" data-type="book">Carte</button>
+                  </div>
+                  ${isWantForm ? '' : `<button type="button" id="btnFavToggle" class="fav-btn ${formState.favorite ? 'active' : ''}" data-act="toggle-form-fav" aria-label="Favorit">
+                    ${starSvg(formState.favorite, 18)}
+                  </button>`}
+                </div>
+
+            <div class="preview-card">
+              <div class="preview-poster" id="fPosterBox">
+                ${posterUrl
+                  ? `<img src="${esc(posterUrl)}" alt="Poster" onerror="this.outerHTML='<div class=\\'poster-tile ph\\'></div>'" />`
+                  : `<div class="poster-tile ph"></div>`}
+              </div>
+
+              <div class="preview-fields">
+                <div class="grid2">
+                  <input id="fYear" class="inp inp-sm" type="text" value="${existing ? esc(existing.year || '') : ''}" placeholder="An" />
+                  <input id="fMeta" class="inp inp-sm" type="text" value="${existing ? esc(existing.runtimeOrSeasons || '') : ''}" placeholder="${esc(META_PH[formState.type] || 'Durată')}" />
+                </div>
+
+                <input id="fPoster" class="inp inp-sm" type="url" value="${esc(posterUrl)}" placeholder="URL poster (opțional)" />
+              </div>
+            </div>
+            </div>
+
+            ${isWantForm ? '' : `<div class="step step2" style="display:flex;flex-direction:column;gap:18px;">
+            <div class="rating-section">
+              <div class="ratings-head">
+                <div>
+                  <h4>Note pe categorii</h4>
+                  <p>Trage fiecare cursor pentru notă</p>
+                </div>
+                <div class="overall-badge">
+                  <span class="score-num ${tierClass(overallVal)}" id="fOverallVal">${fmtScore(overallVal)}</span>
+                  <small>/10</small>
+                </div>
+              </div>
+              <div id="slidersWrap" class="ratings-card">${slidersHtml}</div>
+            </div>
+
+            <div class="ratings-card plain">
+              <div class="ratings-head"><div><h4>Recenzie</h4></div></div>
+              <textarea id="fReview" class="inp" rows="3" placeholder="Scrie recenzia ta..." aria-label="Recenzie">${existing ? esc(existing.review || '') : ''}</textarea>
+            </div>
+            </div>`}
+
+            ${twoStep ? `<button type="submit" class="btn btn-gold step2-only">Salvează în listă</button>` : `<button type="submit" class="btn btn-gold">
+              ${isWantForm ? (existing ? 'Salvează' : 'Adaugă la De văzut') : (mode === 'convert' ? 'Salvează în Văzute' : 'Salvează în listă')}
+            </button>`}
+            ${isWantForm && existing ? `<button type="button" class="btn btn-seen" data-act="mark-seen" data-id="${esc(existing.id)}">L-am văzut · adaugă nota</button>` : ''}
+
+            <div class="delete-reveal ${existing ? 'visible' : ''}" id="deleteRevealWrap">
+              <div>
+                <button type="button" class="btn btn-danger" data-act="delete-from-edit" data-id="${existing ? esc(existing.id) : ''}">
+                  Șterge din listă
+                </button>
+              </div>
+            </div>
+          </form>
+        `);
+
+        if (twoStep) {
+          const head = $('#sheetHead');
+          if (head) head.insertAdjacentHTML('beforeend', `<button type="button" class="sheet-next" data-act="form-next" aria-label="Următorul"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button>`);
+        }
+        if (existing) {
+          formState.snapshot = readFormSignature();
+        }
+      }
+
+      function goFormStep(n) {
+        const form = $('#entryForm');
+        if (!form || !form.classList.contains('two-step')) return;
+        if (n === 2) {
+          const ti = $('#fTitle');
+          if (!ti.value.trim()) {
+            ti.focus();
+            ti.classList.add('attn');
+            showToast('Introdu un titlu');
+            return;
+          }
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          const box = $('#fSuggestions'); if (box) box.classList.remove('open');
+        }
+        form.dataset.step = String(n);
+        const nb = document.querySelector('.sheet-next');
+        if (nb) { nb.classList.add('gone'); setTimeout(() => nb.remove(), 240); }
+        form.classList.remove('step-anim');
+        void form.offsetWidth;
+        form.classList.add('step-anim');
+        if (n === 2) {
+          const s2 = form.querySelector('.step2');
+          const sc = form.closest('.sheet-body');
+          if (s2 && sc) setTimeout(() => { sc.scrollTo({ top: Math.max(0, s2.offsetTop - 70), behavior: 'smooth' }); }, 60);
+        }
+      }
+
+      function updateFormScores() {
+        const map = {};
+        catsFor(formState.type).forEach(cat => {
+          const sl = $(`#sl_${cat.id}`);
+          const v = sl ? parseFloat(sl.value) : 8.0;
+          map[cat.id] = v;
+          if (formState.scoresAll) formState.scoresAll[cat.id] = v;
+          const lbl = $(`#val_${cat.id}`);
+          if (lbl) lbl.textContent = `${fmtScore(v)} / 10`;
+          const ui = $(`#ui_${cat.id}`);
+          if (ui) {
+            ui.style.setProperty('--p', `${v * 10}%`);
+            const th = ui.querySelector('.slider-thumb');
+            if (th) th.setAttribute('aria-valuenow', String(v));
+          }
+        });
+        const avg = computeOverall(map, formState.type);
+        const ovEl = $('#fOverallVal');
+        if (ovEl) {
+          ovEl.textContent = fmtScore(avg);
+          ovEl.className = `score-num ${tierClass(avg)}`;
+        }
+      }
+
+      function handleSaveEntry(form) {
+        if (form.classList.contains('two-step') && form.dataset.step === '1') { goFormStep(2); return; }
+        const titleInput = $('#fTitle');
+        const title = titleInput.value.trim();
+        if (!title) {
+          titleInput.focus();
+          showToast('Introdu un titlu');
+          return;
+        }
+
+        const id = form.dataset.id;
+        const mode = form.dataset.mode || 'seen';
+        const year = $('#fYear').value.trim();
+        const runtimeOrSeasons = $('#fMeta').value.trim();
+        const poster = $('#fPoster').value.trim();
+        const review = $('#fReview') ? $('#fReview').value.trim() : '';
+
+        const scores = {};
+        catsFor(formState.type).forEach(cat => {
+          const sl = $(`#sl_${cat.id}`);
+          scores[cat.id] = sl ? parseFloat(sl.value) : ((formState.scoresAll && formState.scoresAll[cat.id]) ?? 8.0);
+        });
+        const overall = computeOverall(scores, formState.type);
+
+        if (id) {
+          const idx = watchlist.findIndex(x => x.id === id);
+          if (idx !== -1) {
+            watchlist[idx] = {
+              ...watchlist[idx],
+              title,
+              type: formState.type,
+              year,
+              runtimeOrSeasons,
+              poster,
+              scores,
+              overall,
+              review,
+              favorite: formState.favorite,
+              status: mode === 'want' ? 'want' : 'seen',
+              ...(mode === 'convert' ? { createdAt: Date.now() } : {})
+            };
+          }
+        } else {
+          watchlist.unshift({
+            id: 'entry-' + Date.now(),
+            title,
+            type: formState.type,
+            year,
+            runtimeOrSeasons,
+            poster,
+            scores,
+            overall,
+            review,
+            favorite: formState.favorite,
+            status: mode === 'want' ? 'want' : 'seen',
+            createdAt: Date.now()
+          });
+        }
+
+        saveWatchlist();
+        closeSheet(false);
+        if (mode === 'convert' && state.tab === 'want') { setTab('seen'); } else renderFeed();
+      }
+
+      async function deleteSingleFromEdit(id) {
+        const idx = watchlist.findIndex(x => x.id === id);
+        if (idx === -1) return;
+        const removed = watchlist[idx];
+
+        const ok = await confirmSheet({
+          title: 'Ștergi titlul?',
+          text: `„${removed.title}” va fi eliminat din lista ta.`,
+          okLabel: 'Șterge din listă'
+        });
+
+        if (!ok) return;
+
+        watchlist.splice(idx, 1);
+        saveWatchlist();
+        renderFeed();
+
+        showToast(`„${removed.title}” a fost șters`, {
+          label: 'Anulează',
+          fn: () => {
+            watchlist.splice(Math.min(idx, watchlist.length), 0, removed);
+            saveWatchlist();
+            renderFeed();
+          }
+        });
+      }
+
+      /* =====================================================================
+         LIVE ONLINE SEARCH (ITUNES + TVMAZE, BILINGUAL EN/RO) & POSTER FETCH
+         ===================================================================== */
+      const TMDB_KEY_STORAGE = 'vizionate_tmdb_v1';
+
+      function getTmdbKey() {
+        try { return (localStorage.getItem(TMDB_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+      }
+
+      function saveTmdbKey(v) {
+        try {
+          if (v) localStorage.setItem(TMDB_KEY_STORAGE, v);
+          else localStorage.removeItem(TMDB_KEY_STORAGE);
+        } catch (e) { /* ignore */ }
+      }
+
+      let currentSuggestions = [];
+      let searchSeq = 0;
+      let searchAbort = null;
+
+      const SRC_PRIORITY = { tmdb: 0, imdb: 1, tvmaze: 2, itunes: 3, gbooks: 0, olib: 1 };
+      const SKIP_IMDB = ['videoGame', 'tvEpisode', 'podcastSeries', 'podcastEpisode', 'musicVideo'];
+
+      function fetchJson(url, signal, opts) {
+        return fetch(url, { signal, ...(opts || {}) }).then(r => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        });
+      }
+
+      function tmdbReq(path, key) {
+        const bearer = key.length > 40;
+        const sep = path.includes('?') ? '&' : '?';
+        return {
+          url: `https://api.themoviedb.org/3${path}${bearer ? '' : `${sep}api_key=${encodeURIComponent(key)}`}`,
+          opts: bearer ? { headers: { Authorization: 'Bearer ' + key } } : {}
+        };
+      }
+
+      const imdbPoster = u => u ? u.replace(/\._V1_.*\.(jpg|png)$/i, '._V1_UY450_.jpg') : '';
+      const seasonsLabel = (n, e) => `${n} ${n === 1 ? 'sezon' : 'sezoane'}${e ? ` (${e} ep.)` : ''}`;
+
+      async function searchImdb(term, signal) {
+        const t = norm(term);
+        if (!t) return [];
+        const first = /[a-z0-9]/.test(t[0]) ? t[0] : 'x';
+        const data = await fetchJson(`https://v3.sg.media-imdb.com/suggestion/${first}/${encodeURIComponent(t)}.json`, signal);
+        return (data.d || []).map(x => {
+          if (!x || !x.l || !/^tt/.test(x.id || '')) return null;
+          const qid = x.qid || '';
+          if (SKIP_IMDB.includes(qid)) return null;
+          const series = /^tv(Series|MiniSeries|Special)$/.test(qid);
+          return {
+            title: x.l,
+            type: series ? 'series' : 'movie',
+            year: x.y ? String(x.y) : '',
+            runtimeOrSeasons: qid === 'tvMiniSeries' ? 'Miniserie' : '',
+            poster: imdbPoster(x.i && x.i.imageUrl),
+            extra: x.s || ''
+          };
+        }).filter(Boolean);
+      }
+
+      async function searchTvmaze(term, signal) {
+        const rows = await fetchJson(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(term)}`, signal);
+        return (Array.isArray(rows) ? rows : []).map(row => {
+          const s = row.show;
+          if (!s || !s.name) return null;
+          return {
+            title: s.name,
+            type: 'series',
+            year: s.premiered ? s.premiered.slice(0, 4) : '',
+            runtimeOrSeasons: s.runtime ? `${s.runtime} min/ep` : '',
+            poster: (s.image && (s.image.original || s.image.medium)) || '',
+            extra: ''
+          };
+        }).filter(Boolean);
+      }
+
+      async function searchItunes(term, signal) {
+        const data = await fetchJson(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=movie&entity=movie&limit=15`, signal);
+        return ((data && data.results) || []).map(m => {
+          if (!m.trackName) return null;
+          const mins = m.trackTimeMillis ? Math.round(m.trackTimeMillis / 60000) : 0;
+          return {
+            title: m.trackName,
+            type: 'movie',
+            year: m.releaseDate ? m.releaseDate.slice(0, 4) : '',
+            runtimeOrSeasons: mins > 0 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : '',
+            poster: m.artworkUrl100 ? m.artworkUrl100.replace('100x100bb', '600x600bb') : '',
+            extra: m.artistName || ''
+          };
+        }).filter(Boolean);
+      }
+
+      async function searchGoogleBooks(term, signal) {
+        const d = await fetchJson(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(term)}&maxResults=20&printType=books`, signal);
+        return (d.items || []).map(x => {
+          const v = x.volumeInfo || {};
+          if (!v.title) return null;
+          const img = (v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail)) || '';
+          return {
+            title: v.title,
+            type: 'book',
+            year: v.publishedDate ? String(v.publishedDate).slice(0, 4) : '',
+            runtimeOrSeasons: '',
+            poster: img ? img.replace(/^http:/, 'https:').replace('&edge=curl', '').replace('zoom=1', 'zoom=2') : '',
+            extra: (v.authors || []).slice(0, 2).join(', ')
+          };
+        }).filter(Boolean);
+      }
+
+      async function searchOpenLibrary(term, signal) {
+        const d = await fetchJson(`https://openlibrary.org/search.json?q=${encodeURIComponent(term)}&limit=20&fields=title,author_name,first_publish_year,cover_i,number_of_pages_median`, signal);
+        return (d.docs || []).map(x => {
+          if (!x.title) return null;
+          return {
+            title: x.title,
+            type: 'book',
+            year: x.first_publish_year ? String(x.first_publish_year) : '',
+            runtimeOrSeasons: '',
+            poster: x.cover_i ? `https://covers.openlibrary.org/b/id/${x.cover_i}-L.jpg` : '',
+            extra: (x.author_name || []).slice(0, 2).join(', ')
+          };
+        }).filter(Boolean);
+      }
+
+      async function searchTmdb(term, signal) {
+        const key = getTmdbKey();
+        if (!key) return [];
+        const base = `/search/multi?include_adult=false&query=${encodeURIComponent(term)}`;
+        const reqEn = tmdbReq(base + '&language=en-US', key);
+        const reqRo = tmdbReq(base + '&language=ro-RO', key);
+        const [en, ro] = await Promise.allSettled([
+          fetchJson(reqEn.url, signal, reqEn.opts),
+          fetchJson(reqRo.url, signal, reqRo.opts)
+        ]);
+        if (en.status === 'rejected' && ro.status === 'rejected') throw en.reason;
+        const roTitles = new Map();
+        if (ro.status === 'fulfilled') {
+          (ro.value.results || []).forEach(r => roTitles.set(r.media_type + r.id, r.title || r.name));
+        }
+        const rows = [
+          ...(en.status === 'fulfilled' ? en.value.results || [] : []),
+          ...(ro.status === 'fulfilled' ? ro.value.results || [] : [])
+        ];
+        const seen = new Set();
+        const out = [];
+        rows.forEach(r => {
+          if (r.media_type !== 'movie' && r.media_type !== 'tv') return;
+          const id = r.media_type + r.id;
+          if (seen.has(id)) return;
+          seen.add(id);
+          const title = r.title || r.name;
+          if (!title) return;
+          const date = r.release_date || r.first_air_date || '';
+          const roT = roTitles.get(id);
+          out.push({
+            title,
+            type: r.media_type === 'tv' ? 'series' : 'movie',
+            year: date.slice(0, 4),
+            runtimeOrSeasons: '',
+            poster: r.poster_path ? `https://image.tmdb.org/t/p/w342${r.poster_path}` : '',
+            extra: roT && norm(roT) !== norm(title) ? `RO: ${roT}` : '',
+            alt: roT || '',
+            tmdb: { media: r.media_type, id: r.id }
+          });
+        });
+        return out;
+      }
+
+      function mergeResults(buckets, terms) {
+        const all = [];
+        Object.keys(buckets).sort((a, b) => SRC_PRIORITY[a] - SRC_PRIORITY[b]).forEach(k => {
+          buckets[k].forEach((it, i) => all.push({ ...it, _pos: i, _src: SRC_PRIORITY[k] }));
+        });
+        const map = new Map();
+        all.forEach(it => {
+          const k = it.type === 'book'
+            ? `${norm(it.title)}|book|${norm((it.extra || '').split(',')[0])}`
+            : `${norm(it.title)}|${it.type}|${it.year}`;
+          const ex = map.get(k);
+          if (!ex) { map.set(k, { ...it }); return; }
+          ex._pos = Math.min(ex._pos, it._pos);
+          ['poster', 'runtimeOrSeasons', 'extra', 'alt', 'tmdb'].forEach(f => { if (!ex[f] && it[f]) ex[f] = it[f]; });
+        });
+        const nts = terms.map(norm);
+        const rank = it => {
+          const t = norm(it.title);
+          const alt = norm(it.alt || '');
+          let best = 4;
+          nts.forEach(q => {
+            let r = 4;
+            if (t === q) r = 0;
+            else if (t.startsWith(q)) r = 1;
+            else if ((' ' + t).includes(' ' + q)) r = 2;
+            else if (t.includes(q) || alt.includes(q)) r = 3;
+            best = Math.min(best, r);
+          });
+          return best;
+        };
+        return [...map.values()]
+          .map((it, i) => ({ it, i, r: rank(it) }))
+          .sort((a, b) => a.r - b.r || a.it._pos - b.it._pos || a.it._src - b.it._src || a.i - b.i)
+          .slice(0, 40)
+          .map(x => x.it);
+      }
+
+      function setSugOpen(open) {
+        const box = $('#fSuggestions');
+        if (box) box.classList.toggle('open', open);
+      }
+
+      function updateDupHint(raw) {
+        const hint = $('#titleHint');
+        const form = $('#entryForm');
+        if (!hint || !form) return;
+        const key = String(raw || '').trim().toLowerCase();
+        const selfId = form.dataset.id;
+        const dup = key.length >= 2 ? watchlist.find(x => x.id !== selfId && String(x.title).trim().toLowerCase() === key) : null;
+        if (dup) {
+          hint.textContent = `ai deja titlul în ${dup.status === 'want' ? 'De văzut' : 'Văzute'}`;
+          hint.classList.add('dup');
+        } else {
+          hint.textContent = '';
+          hint.classList.remove('dup');
+        }
+      }
+
+      function triggerTitleSearch(raw) {
+        const q = raw.trim();
+        clearTimeout(suggestTimer);
+        if (searchAbort) { searchAbort.abort(); searchAbort = null; }
+        const seq = ++searchSeq;
+        const spinner = $('#fSpinner');
+        if (q.length < 2) {
+          setSugOpen(false);
+          if (spinner) spinner.hidden = true;
+          return;
+        }
+        if (spinner) spinner.hidden = false;
+        suggestTimer = setTimeout(() => runSearch(q, seq), 250);
+      }
+
+      function runSearch(q, seq) {
+        const ctrl = new AbortController();
+        searchAbort = ctrl;
+        let timedOut = false;
+        const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, 8000);
+
+        const nq = norm(q);
+        const terms = [...new Set([q, RO_TO_EN[nq]].filter(Boolean))];
+        const buckets = { tmdb: [], imdb: [], tvmaze: [], itunes: [], gbooks: [], olib: [] };
+        const fns = { tmdb: searchTmdb, imdb: searchImdb, tvmaze: searchTvmaze, itunes: searchItunes, gbooks: searchGoogleBooks, olib: searchOpenLibrary };
+        let pending = 0;
+        let ok = 0;
+        let failed = 0;
+
+        Object.keys(fns).filter(src => src !== 'tmdb' || getTmdbKey()).forEach(src => (src === 'gbooks' || src === 'olib' ? [q] : terms).forEach(term => {
+          pending++;
+          fns[src](term, ctrl.signal)
+            .then(res => { buckets[src].push(...res); ok++; })
+            .catch(err => {
+              if (err && err.name === 'AbortError' && !timedOut) return;
+              failed++;
+            })
+            .finally(() => {
+              pending--;
+              if (seq !== searchSeq) return;
+              if (pending === 0) clearTimeout(timer);
+              currentSuggestions = mergeResults(buckets, terms);
+              renderSuggestions(currentSuggestions, pending === 0, ok === 0 && failed > 0);
+              const sp = $('#fSpinner');
+              if (sp) sp.hidden = pending === 0;
+            });
+        }));
+      }
+
+      function renderSuggestions(items, done, allFailed) {
+        const inner = $('#fSugInner');
+        if (!inner) return;
+        if (!items.length) {
+          if (!done) return;
+          inner.innerHTML = `<div class="sug-state">${allFailed
+            ? 'Căutarea online nu este disponibilă acum. Poți introduce titlul manual.'
+            : 'Niciun rezultat. Poți salva titlul introdus manual.'}</div>`;
+          setSugOpen(true);
+          return;
+        }
+
+        inner.innerHTML = items.map((it, i) => {
+          const thumb = it.poster
+            ? `<img class="sug-thumb" src="${esc(it.poster)}" alt="" loading="lazy" referrerpolicy="no-referrer" />`
+            : `<span class="sug-thumb ph"></span>`;
+          const sub = [typeName(it.type), it.year, it.runtimeOrSeasons].filter(Boolean).join(' · ');
+          return `
+            <button type="button" class="sug-item" role="option" data-act="pick-suggestion" data-idx="${i}">
+              ${thumb}
+              <div class="sug-meta">
+                <div class="sug-title">${esc(it.title)}</div>
+                <div class="sug-sub">${esc(sub)}</div>
+                ${it.extra ? `<div class="sug-extra">${esc(it.extra)}</div>` : ''}
+              </div>
+              <span class="sug-pick">Alege</span>
+            </button>
+          `;
+        }).join('');
+        setSugOpen(true);
+      }
+
+      async function tvmazeSeasons(title, year) {
+        const d = await fetchJson(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(title)}&embed=seasons`);
+        const y = d.premiered ? Number(d.premiered.slice(0, 4)) : 0;
+        if (year && y && Math.abs(y - Number(year)) > 1) return '';
+        const seasons = (d._embedded && d._embedded.seasons) || [];
+        if (!seasons.length) return '';
+        const eps = seasons.every(s => s.episodeOrder) ? seasons.reduce((n, s) => n + s.episodeOrder, 0) : 0;
+        return seasonsLabel(seasons.length, eps);
+      }
+
+      async function tmdbDetails(t) {
+        const r = tmdbReq(`/${t.media}/${t.id}?language=en-US`, getTmdbKey());
+        const d = await fetchJson(r.url, undefined, r.opts);
+        if (t.media === 'movie') {
+          const m = Number(d.runtime) || 0;
+          return m ? `${Math.floor(m / 60)}h ${m % 60}m` : '';
+        }
+        const n = Number(d.number_of_seasons) || 0;
+        return n ? seasonsLabel(n, Number(d.number_of_episodes) || 0) : '';
+      }
+
+      async function enrichPick(item) {
+        try {
+          let meta = '';
+          if (item.tmdb && getTmdbKey()) meta = await tmdbDetails(item.tmdb);
+          else if (item.type === 'series' && !/sez/i.test(item.runtimeOrSeasons || '')) meta = await tvmazeSeasons(item.title, item.year);
+          const metaEl = $('#fMeta');
+          const titleEl = $('#fTitle');
+          if (meta && metaEl && titleEl && titleEl.value === item.title && metaEl.value === (item.runtimeOrSeasons || '')) {
+            metaEl.value = meta;
+            syncEditDeleteVisibility();
+          }
+        } catch (err) {
+          /* enrichment is optional */
+        }
+      }
+
+      function applyPickedSuggestion(item) {
+        clearTimeout(suggestTimer);
+        if (searchAbort) { searchAbort.abort(); searchAbort = null; }
+        searchSeq++;
+        $('#fTitle').value = item.title || '';
+        $('#fYear').value = item.year || '';
+        $('#fMeta').value = item.type === 'book'
+          ? [item.extra, item.runtimeOrSeasons].filter(Boolean).join(' · ')
+          : (item.runtimeOrSeasons || '');
+        $('#fPoster').value = item.poster || '';
+        setFormType(item.type === 'series' || item.type === 'book' ? item.type : 'movie');
+        updatePosterPreview(item.poster || '');
+        setSugOpen(false);
+        const sp = $('#fSpinner');
+        if (sp) sp.hidden = true;
+        $('#fTitle').blur();
+        syncEditDeleteVisibility();
+        enrichPick(item);
+      }
+
+      document.addEventListener('error', e => {
+        const t = e.target;
+        if (t && t.tagName === 'IMG' && t.classList.contains('sug-thumb')) {
+          const s = document.createElement('span');
+          s.className = 'sug-thumb ph';
+          t.replaceWith(s);
+        }
+      }, true);
+
+      function updatePosterPreview(url) {
+        const box = $('#fPosterBox');
+        if (!box) return;
+        const clean = (url || '').trim();
+        box.innerHTML = clean
+          ? `<img src="${esc(clean)}" alt="Poster" onerror="this.outerHTML='<div class=\\'poster-tile ph\\'></div>'" />`
+          : `<div class="poster-tile ph"></div>`;
+      }
+
+      function setFormType(type) {
+        const prevKind = catKind(formState.type);
+        formState.type = type;
+        if (catKind(type) !== prevKind && $('#slidersWrap')) {
+          $('#slidersWrap').innerHTML = slidersMarkup(type, formState.scoresAll || {});
+          updateFormScores();
+        }
+        const seg = $('#segType');
+        if (seg) seg.dataset.type = type;
+        document.querySelectorAll('#segType button').forEach(b => {
+          b.classList.toggle('active', b.dataset.type === type);
+        });
+        const metaEl = $('#fMeta');
+        if (metaEl) metaEl.placeholder = META_PH[type] || 'Durată';
+        syncEditDeleteVisibility();
+      }
+
+      /* =====================================================================
+         SETTINGS SCREEN & CUSTOM CATEGORIES (SWIPE-RIGHT TO GO BACK)
+         ===================================================================== */
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (err) { /* ignore */ }
+
+      function setSettingsOpen(open, fromBack = false) {
+        const was = state.settingsOpen;
+        closeAllSwipes();
+        if (open && !was) navPush('settings', () => setSettingsOpen(false, true));
+        if (!open && was && !fromBack) navRemove('settings');
+        state.settingsOpen = open;
+        closePopovers();
+        const host = $('#subHost');
+        const appEl = $('#app');
+        const fab = $('#fabAdd');
+
+        if (open) {
+          accKey = 'cats';
+          renderSettings();
+          $('#screen-sub').scrollTop = 0;
+        }
+
+        host.classList.toggle('open', open);
+        host.setAttribute('aria-hidden', String(!open));
+        appEl.classList.toggle('sub-open', open);
+        fab.classList.toggle('hidden-fab', open || selectMode.active);
+        document.body.style.overflow = open ? 'hidden' : '';
+      }
+
+      let accKey = 'cats';
+      let catsKind = 'video';
+
+      function buildAccordions(root) {
+        root.querySelectorAll('.settings-card[data-acc]').forEach(card => {
+          const key = card.dataset.acc;
+          const h3 = card.querySelector(':scope > h3');
+          if (!h3) return;
+          const open = accKey === key;
+          const head = document.createElement('button');
+          head.type = 'button';
+          head.className = 'acc-head';
+          head.dataset.act = 'toggle-acc';
+          head.dataset.key = key;
+          head.setAttribute('aria-expanded', String(open));
+          head.innerHTML = `<span>${h3.innerHTML}</span><svg class="chev-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+          const inner = document.createElement('div');
+          inner.className = 'acc-inner';
+          Array.from(card.children).forEach(c => { if (c !== h3) inner.appendChild(c); });
+          const body = document.createElement('div');
+          body.className = 'acc-body';
+          body.appendChild(inner);
+          h3.remove();
+          card.append(head, body);
+          card.classList.add('acc');
+          card.classList.toggle('open', open);
+        });
+      }
+
+      function catRowsMarkup() {
+        return categories.filter(c => c.kind === catsKind).map(cat => `
+          <div class="cat-list-item">
+            <div class="cat-list-left">
+              <span class="cat-emoji-badge">${esc(cat.emoji)}</span>
+              <span class="cat-list-name">${esc(cat.name)}</span>
+            </div>
+            <button
+              type="button"
+              class="del-cat-btn"
+              data-act="delete-category"
+              data-cat-id="${esc(cat.id)}"
+              aria-label="Șterge categoria ${esc(cat.name)}"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+              </svg>
+            </button>
+          </div>
+        `).join('');
+      }
+
+      function refreshCatRows() {
+        const box = $('#catRows');
+        if (box) box.innerHTML = catRowsMarkup();
+        const nm = $('#newCatName');
+        if (nm) nm.placeholder = catsKind === 'book' ? 'Categorie nouă pentru cărți' : 'Categorie nouă pentru filme';
+      }
+
+      function renderSettings() {
+        const el = $('#screen-sub');
+        const catRowsHtml = catRowsMarkup();
+
+        el.innerHTML = `
+          <div class="sub-head">
+            <button type="button" class="yellow-round-btn" data-act="close-settings" aria-label="Înapoi">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6"/>
+              </svg>
+            </button>
+            <h2>Setări</h2>
+            <span></span>
+          </div>
+
+          <div class="sub-body">
+            <div class="settings-card" data-acc="cats">
+              <h3>Note pe categorii</h3>
+              <div class="seg-switch seg2" id="catKindSwitch" data-kind="${catsKind}" role="group" aria-label="Tip categorii">
+                <button type="button" class="${catsKind === 'video' ? 'active' : ''}" data-act="set-cat-kind" data-kind="video">Filme &amp; seriale</button>
+                <button type="button" class="${catsKind === 'book' ? 'active' : ''}" data-act="set-cat-kind" data-kind="book">Cărți</button>
+              </div>
+
+              <div id="catRows" style="display:flex;flex-direction:column;gap:8px;">
+                ${catRowsHtml}
+              </div>
+
+              <form id="addCategoryForm" class="cat-list-item add-cat-row" autocomplete="off">
+                <div class="cat-list-left" style="flex:1;">
+                  <input
+                    id="newCatEmoji"
+                    class="bare-inp bare-emoji"
+                    type="text"
+                    value="⭐"
+                    maxlength="4"
+                    aria-label="Emoji categorie"
+                  />
+                  <input
+                    id="newCatName"
+                    class="bare-inp"
+                    type="text"
+                    placeholder="${catsKind === 'book' ? 'Categorie nouă pentru cărți' : 'Categorie nouă pentru filme'}"
+                    aria-label="Nume categorie nouă"
+                  />
+                </div>
+                <button type="submit" class="add-cat-btn" aria-label="Adaugă categoria">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                </button>
+              </form>
+            </div>
+          
+            <div class="settings-card" data-acc="search">
+              <h3>Căutare online</h3>
+              <p>Sugestiile (filme, seriale și cărți) vin implicit din IMDb, TVMaze, iTunes, Google Books și Open Library. Pentru cele mai complete rezultate (filme noi, titluri în română, durată și sezoane) adaugă o cheie gratuită TMDB: themoviedb.org → Setări → API.</p>
+              <form id="tmdbForm" autocomplete="off" style="display:flex;flex-direction:column;gap:10px;">
+                <input id="tmdbKey" class="inp inp-sm" type="text" value="${esc(getTmdbKey())}" placeholder="Cheie API TMDB (v3 sau token v4)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Cheie API TMDB" />
+                <button type="submit" class="btn btn-ghost" style="height:40px;font-size:14px;">Salvează cheia</button>
+              </form>
+              <div class="kbd-note" id="tmdbStatus"><span class="status-dot ${getTmdbKey() ? 'on' : ''}"></span>${getTmdbKey() ? 'TMDB activ' : 'TMDB inactiv (se folosesc sursele gratuite)'}</div>
+            </div>
+
+            <div class="settings-card" data-acc="data">
+              <h3>Date</h3>
+              <p>Salvează lista și categoriile într-un fișier de rezervă sau încarcă o copie salvată anterior. Acum: ${watchlist.length} titluri · ${categories.length} categorii.</p>
+              <div class="btn-row-2">
+                <button type="button" class="btn btn-ghost" data-act="export-data">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                  Exportă
+                </button>
+                <button type="button" class="btn btn-gold" data-act="import-data">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>
+                  Importă
+                </button>
+              </div>
+              <input type="file" id="importFile" accept=".json,application/json" hidden />
+              <button type="button" class="btn btn-danger" data-act="wipe-all">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                Șterge toate datele
+              </button>
+            </div>
+          </div>
+        `;
+        buildAccordions(el);
+      }
+
+      async function handleWipeAll() {
+        const ok = await confirmSheet({
+          title: 'Ștergi toate datele?',
+          text: 'Toate titlurile, notele și categoriile curente vor fi șterse, iar aplicația revine la starea goală. Poți anula imediat după.',
+          okLabel: 'Șterge tot'
+        });
+        if (!ok) return;
+        const prevCats = categories.map(c => ({ ...c }));
+        const prevList = watchlist;
+        categories = [...DEFAULT_CATEGORIES, ...DEFAULT_BOOK_CATEGORIES].map(c => ({ ...c }));
+        watchlist = [];
+        saveCategories();
+        saveWatchlist();
+        renderFeed();
+        if (state.settingsOpen) renderSettings();
+        showToast('Toate datele au fost șterse', {
+          label: 'Anulează',
+          fn: () => {
+            categories = prevCats;
+            watchlist = prevList;
+            saveCategories();
+            saveWatchlist();
+            renderFeed();
+            if (state.settingsOpen) renderSettings();
+          }
+        });
+      }
+
+      async function handleDeleteCategory(catId) {
+        const target = categories.find(c => c.id === catId);
+        if (!target) return;
+        if (categories.filter(c => c.kind === target.kind).length <= 1) {
+          showToast('Trebuie să rămână cel puțin o categorie de notare.');
+          return;
+        }
+
+        const ok = await confirmSheet({
+          title: `Ștergi categoria „${target.emoji} ${target.name}”?`,
+          text: `Atenție: toate notele introduse până acum pentru categoria „${target.name}” vor fi șterse, iar scorurile generale vor fi recalculate.`,
+          okLabel: 'Șterge categoria'
+        });
+
+        if (!ok) return;
+
+        const catIdx = categories.findIndex(c => c.id === catId);
+        const oldScores = new Map(watchlist.map(i => [i.id, i.scores ? i.scores[catId] : undefined]));
+        categories = categories.filter(c => c.id !== catId);
+        watchlist = watchlist.map(item => {
+          const nextScores = { ...(item.scores || {}) };
+          delete nextScores[catId];
+          return {
+            ...item,
+            scores: nextScores,
+            overall: computeOverall(nextScores, item.type)
+          };
+        });
+
+        saveCategories();
+        saveWatchlist();
+        renderFeed();
+        refreshCatRows();
+
+        showToast(`Categoria „${target.name}” a fost ștearsă`, {
+          label: 'Anulează',
+          fn: () => {
+            categories.splice(Math.min(catIdx < 0 ? categories.length : catIdx, categories.length), 0, target);
+            watchlist = watchlist.map(item => {
+              const sc = { ...(item.scores || {}) };
+              const old = oldScores.get(item.id);
+              if (typeof old === 'number') sc[catId] = old;
+              return { ...item, scores: sc, overall: computeOverall(sc, item.type) };
+            });
+            saveCategories();
+            saveWatchlist();
+            renderFeed();
+            if (state.settingsOpen) refreshCatRows();
+          }
+        });
+      }
+
+      (function initSettingsSwipeRight() {
+        const subEl = $('#screen-sub');
+        let sDrag = null;
+
+        subEl.addEventListener('touchstart', e => {
+          if (!state.settingsOpen || e.touches.length !== 1) {
+            sDrag = null;
+            return;
+          }
+          sDrag = {
+            x0: e.touches[0].clientX,
+            y0: e.touches[0].clientY,
+            dx: 0,
+            active: false,
+            aborted: false
+          };
+        }, { passive: true });
+
+        subEl.addEventListener('touchmove', e => {
+          if (!sDrag || sDrag.aborted || e.touches.length !== 1) return;
+          const dx = e.touches[0].clientX - sDrag.x0;
+          const dy = e.touches[0].clientY - sDrag.y0;
+
+          if (!sDrag.active) {
+            if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+            if (dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+              sDrag.active = true;
+              subEl.style.transition = 'none';
+              subEl.style.overflowY = 'hidden';
+            } else {
+              sDrag.aborted = true;
+              return;
+            }
+          }
+
+          if (e.cancelable) e.preventDefault();
+          sDrag.dx = Math.max(0, dx);
+          subEl.style.transform = `translateX(${sDrag.dx}px)`;
+        }, { passive: false });
+
+        function endSwipe() {
+          if (!sDrag) return;
+          const d = sDrag;
+          sDrag = null;
+          if (!d.active) return;
+
+          subEl.style.overflowY = '';
+          subEl.style.transition = '';
+          if (d.dx > 96) {
+            subEl.style.transform = '';
+            setSettingsOpen(false);
+          } else {
+            subEl.style.transform = '';
+          }
+        }
+
+        subEl.addEventListener('touchend', endSwipe, { passive: true });
+        subEl.addEventListener('touchcancel', endSwipe, { passive: true });
+      })();
+
+      /* =====================================================================
+         TOAST & GLOBAL EVENTS
+         ===================================================================== */
+
+      /* =====================================================================
+         EXPORT / IMPORT
+         ===================================================================== */
+      function choiceSheet({ title, text, choices }) {
+        return new Promise(resolve => {
+          if (pendingConfirm) pendingConfirm(false);
+          pendingConfirm = resolve;
+          openSheet(title, `
+            <p style="margin:4px 0 6px;text-align:center;color:var(--ink-secondary);font-size:14.5px;line-height:21px;">${esc(text)}</p>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+              ${choices.map(c => `<button type="button" class="btn ${c.cls}" data-act="choice" data-val="${esc(c.val)}">${esc(c.label)}</button>`).join('')}
+              <button type="button" class="btn btn-ghost" data-act="close-sheet">Renunță</button>
+            </div>
+          `);
+        });
+      }
+
+      function exportData() {
+        try {
+          const payload = { app: 'vizionate', version: 1, exportedAt: new Date().toISOString(), categories, watchlist };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const d = new Date();
+          const p2 = n => String(n).padStart(2, '0');
+          const name = `vizionate-backup-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.json`;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+        } catch (err) {
+          console.error(err);
+          showToast('Exportul a eșuat');
+        }
+      }
+
+      function sanitizeImported(raw) {
+        let cats = null;
+        let items = null;
+        if (Array.isArray(raw)) items = raw;
+        else if (raw && typeof raw === 'object') { items = raw.watchlist; cats = raw.categories; }
+        if (!Array.isArray(items)) return null;
+
+        const cleanCats = [];
+        const seen = new Set();
+        (Array.isArray(cats) ? cats : []).forEach(c => {
+          if (!c || typeof c.id !== 'string' || !c.id || typeof c.name !== 'string' || !c.name.trim() || seen.has(c.id)) return;
+          seen.add(c.id);
+          cleanCats.push({ id: c.id, emoji: String(c.emoji || '⭐').slice(0, 4), name: c.name.trim().slice(0, 40), kind: c.kind === 'book' ? 'book' : 'video' });
+        });
+
+        const cleanItems = [];
+        items.forEach((it, i) => {
+          if (!it || typeof it.title !== 'string' || !it.title.trim()) return;
+          const scores = {};
+          if (it.scores && typeof it.scores === 'object') {
+            Object.keys(it.scores).forEach(k => {
+              const v = Number(it.scores[k]);
+              if (Number.isFinite(v)) scores[k] = Math.max(0, Math.min(10, v));
+            });
+          }
+          cleanItems.push({
+            id: (typeof it.id === 'string' && it.id) ? it.id : 'imp-' + Date.now() + '-' + i,
+            title: it.title.trim(),
+            type: ['series', 'book'].includes(it.type) ? it.type : 'movie',
+            year: String(it.year || ''),
+            runtimeOrSeasons: String(it.runtimeOrSeasons || ''),
+            poster: typeof it.poster === 'string' ? it.poster : '',
+            scores,
+            review: String(it.review || ''),
+            favorite: Boolean(it.favorite),
+            status: it.status === 'want' ? 'want' : 'seen',
+            createdAt: Number(it.createdAt) || Date.now()
+          });
+        });
+        return { categories: cleanCats, watchlist: cleanItems };
+      }
+
+      function applyImport(data, mode) {
+        let added = 0;
+        if (mode === 'replace') {
+          if (data.categories.length) categories = data.categories;
+          watchlist = data.watchlist;
+          added = data.watchlist.length;
+        } else {
+          const haveCats = new Set(categories.map(c => c.id));
+          data.categories.forEach(c => {
+            if (!haveCats.has(c.id)) { categories.push(c); haveCats.add(c.id); }
+          });
+          const haveIds = new Set(watchlist.map(x => x.id));
+          const fresh = data.watchlist.filter(x => !haveIds.has(x.id));
+          added = fresh.length;
+          watchlist = [...watchlist, ...fresh];
+        }
+
+        ensureCategoryKinds();
+        watchlist = watchlist.map(item => {
+          const scores = { ...(item.scores || {}) };
+          Object.keys(scores).forEach(k => {
+            if (!categories.some(c => c.id === k)) delete scores[k];
+          });
+          migrateBookScores({ type: item.type, scores });
+          catsFor(item.type).forEach(c => {
+            if (typeof scores[c.id] !== 'number') scores[c.id] = 8.0;
+          });
+          return { ...item, scores, overall: computeOverall(scores, item.type) };
+        });
+
+        saveCategories();
+        saveWatchlist();
+        renderFeed();
+        if (state.settingsOpen) refreshCatRows();
+        return added;
+      }
+
+      async function handleImportFile(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        let data = null;
+        try {
+          data = sanitizeImported(JSON.parse(await file.text()));
+        } catch (err) {
+          data = null;
+        }
+        input.value = '';
+        if (!data || (!data.watchlist.length && !data.categories.length)) {
+          showToast('Fișier invalid sau gol');
+          return;
+        }
+
+        const n = data.watchlist.length;
+        const choice = await choiceSheet({
+          title: 'Importă date',
+          text: `Fișierul conține ${n} ${n === 1 ? 'titlu' : 'titluri'}. Îmbinarea păstrează lista curentă și adaugă doar titlurile noi; înlocuirea șterge lista curentă.`,
+          choices: [
+            { val: 'merge', label: 'Îmbină cu lista curentă', cls: 'btn-gold' },
+            { val: 'replace', label: 'Înlocuiește tot', cls: 'btn-danger' }
+          ]
+        });
+        if (choice !== 'merge' && choice !== 'replace') return;
+
+        const prevCats = categories.map(c => ({ ...c }));
+        const prevList = watchlist;
+        applyImport(data, choice);
+        if (choice === 'replace') {
+          showToast('Lista a fost înlocuită', {
+            label: 'Anulează',
+            fn: () => {
+              categories = prevCats;
+              watchlist = prevList;
+              saveCategories();
+              saveWatchlist();
+              renderFeed();
+              if (state.settingsOpen) renderSettings();
+            }
+          });
+        }
+      }
+
+      document.addEventListener('change', e => {
+        if (e.target && e.target.id === 'importFile') handleImportFile(e.target);
+      });
+
+      async function handleSaveTmdbKey() {
+        const input = $('#tmdbKey');
+        const key = (input.value || '').trim();
+        const status = $('#tmdbStatus');
+        const setStatus = (on, text) => {
+          if (status) status.innerHTML = `<span class="status-dot ${on ? 'on' : ''}"></span>${esc(text)}`;
+        };
+        input.blur();
+        if (!key) {
+          saveTmdbKey('');
+          setStatus(false, 'TMDB inactiv (se folosesc sursele gratuite)');
+          return;
+        }
+        setStatus(false, 'Se verifică cheia…');
+        try {
+          const r = tmdbReq('/configuration', key);
+          const resp = await fetch(r.url, r.opts);
+          if (resp.status === 401 || resp.status === 403) {
+            setStatus(false, 'Cheie invalidă. Verifică și încearcă din nou.');
+            showToast('Cheie TMDB invalidă');
+            return;
+          }
+          saveTmdbKey(key);
+          setStatus(true, 'TMDB activ');
+        } catch (err) {
+          saveTmdbKey(key);
+          setStatus(true, 'Salvată (nu am putut verifica acum)');
+        }
+      }
+
+      function showToast(msg, action = null) {
+        const el = $('#toast');
+        el.innerHTML = `<span>${esc(msg)}</span>${action ? `<button type="button" id="toastBtn">${esc(action.label)}</button>` : ''}`;
+        if (action) {
+          $('#toastBtn').onclick = () => {
+            el.classList.remove('show');
+            action.fn();
+          };
+        }
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('show');
+        }, action ? 5200 : 3000);
+      }
+
+      let scrollTick = false;
+      let lastScrolled = null;
+      window.addEventListener('scroll', () => {
+        if (scrollTick) return;
+        scrollTick = true;
+        requestAnimationFrame(() => {
+          scrollTick = false;
+          if (openSwipedId) closeAllSwipes();
+          const sc = window.scrollY > 4;
+          if (sc !== lastScrolled) {
+            lastScrolled = sc;
+            const tb = $('#topbar');
+            if (tb) tb.classList.toggle('scrolled', sc);
+          }
+        });
+      }, { passive: true });
+
+      document.addEventListener('scroll', e => {
+        const t = e.target;
+        if (t && t.id === 'sheetBody' && $('#sheetHead')) {
+          $('#sheetHead').classList.toggle('scrolled', t.scrollTop > 4);
+        }
+      }, true);
+
+      let searchTimer = null;
+      $('#searchInput').addEventListener('input', e => {
+        state.search = e.target.value;
+        $('#clearSearchBtn').hidden = state.search.length === 0;
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => renderFeed(), 90);
+      });
+
+      $('#clearSearchBtn').addEventListener('click', () => {
+        const inp = $('#searchInput');
+        inp.value = '';
+        state.search = '';
+        $('#clearSearchBtn').hidden = true;
+        inp.focus();
+        renderFeed();
+      });
+
+      document.addEventListener('mousedown', e => {
+        if (e.target.closest && e.target.closest('button:not(.clear-x)')) e.preventDefault();
+      });
+
+      document.addEventListener('click', e => {
+        const target = e.target;
+
+        if (Date.now() < suppressUntil && target.closest('.media-card')) return;
+
+        if (target.id === 'sheetOverlay') {
+          closeSheet(false);
+          return;
+        }
+
+        if (!target.closest('.pop-wrap')) {
+          closePopovers();
+        }
+
+        if (openSwipedId && !target.closest(`.swipe-item-wrap[data-swipe-id="${openSwipedId}"]`)) {
+          closeAllSwipes();
+          if (target.closest('.media-card')) return;
+        }
+
+        if (target.closest('#filterBtn')) {
+          togglePopover('#filterPop', '#filterBtn', state.tab === 'want' ? FILTERS.slice(0, 4) : FILTERS, state.filter, 'set-filter');
+          return;
+        }
+
+        if (target.closest('#sortBtn')) {
+          togglePopover('#sortPop', '#sortBtn', state.tab === 'want' ? SORTS.slice(2) : SORTS, state.sort, 'set-sort');
+          return;
+        }
+
+        if (target.closest('#menuBtn')) {
+          setSettingsOpen(true);
+          return;
+        }
+
+        if (target.closest('#brandBtn')) {
+          state.filter = 'all';
+          state.search = '';
+          $('#searchInput').value = '';
+          $('#clearSearchBtn').hidden = true;
+          closePopovers();
+          renderFeed(true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        if (target.closest('#fabAdd')) {
+          openEditOrAddSheet('');
+          return;
+        }
+
+        const actEl = target.closest('[data-act]');
+        if (!actEl) return;
+
+        const act = actEl.dataset.act;
+        const id = actEl.dataset.id;
+
+        switch (act) {
+          case 'set-filter':
+            state.filter = actEl.dataset.val;
+            closePopovers();
+            renderFeed(true);
+            break;
+          case 'set-sort':
+            state.sort = actEl.dataset.val;
+            closePopovers();
+            renderFeed(true);
+            break;
+          case 'reset-filters':
+            state.filter = 'all';
+            state.search = '';
+            $('#searchInput').value = '';
+            $('#clearSearchBtn').hidden = true;
+            renderFeed(true);
+            break;
+          case 'open-overview': {
+            if (actEl.dataset.swipedJustNow) return;
+            if (openSwipedId) {
+              closeAllSwipes();
+              return;
+            }
+            if (selectMode.active) {
+              toggleSelectId(id);
+            } else {
+              const tIt = watchlist.find(x => x.id === id);
+              if (tIt && tIt.status === 'want') openEditOrAddSheet(id);
+              else openOverviewSheet(id);
+            }
+            break;
+          }
+          case 'swipe-fav':
+            toggleFavorite(id);
+            closeAllSwipes();
+            break;
+          case 'random-pick': {
+            const cards = Array.from(document.querySelectorAll('#feed .media-card'));
+            if (!cards.length) { showToast('Lista „De văzut” este goală.'); break; }
+            const btn = actEl;
+            btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin');
+            closeAllSwipes();
+            const pick = cards[Math.floor(Math.random() * cards.length)];
+            const seq = [];
+            if (cards.length > 1) {
+              for (let i = 0; i < 7; i++) seq.push(cards[Math.floor(Math.random() * cards.length)]);
+            }
+            seq.push(pick);
+            let k = 0;
+            const step = () => {
+              cards.forEach(c => c.classList.remove('pick-flash'));
+              const c = seq[k];
+              c.classList.add('pick-flash');
+              c.scrollIntoView({ block: 'center', behavior: 'smooth' });
+              k++;
+              if (k < seq.length) setTimeout(step, 110 + k * 40);
+              else {
+                c.classList.add('pick-final');
+                setTimeout(() => { c.classList.remove('pick-flash', 'pick-final'); }, 2600);
+              }
+            };
+            step();
+            break;
+          }
+          case 'set-tab':
+            setTab(actEl.dataset.tab);
+            break;
+          case 'swipe-seen':
+            closeAllSwipes();
+            openEditOrAddSheet(id, 'convert');
+            break;
+          case 'mark-seen':
+            closeSheet(false);
+            setTimeout(() => openEditOrAddSheet(id, 'convert'), 340);
+            break;
+          case 'swipe-delete': {
+            closeAllSwipes();
+            const dIdx = watchlist.findIndex(x => x.id === id);
+            if (dIdx === -1) break;
+            const removed = watchlist[dIdx];
+            watchlist.splice(dIdx, 1);
+            saveWatchlist();
+            renderFeed();
+            showToast(`„${removed.title}” a fost șters`, {
+              label: 'Anulează',
+              fn: () => {
+                watchlist.splice(Math.min(dIdx, watchlist.length), 0, removed);
+                saveWatchlist();
+                renderFeed();
+              }
+            });
+            break;
+          }
+          case 'swipe-edit':
+            closeAllSwipes();
+            openEditOrAddSheet(id);
+            break;
+          case 'toggle-fav-overview': {
+            toggleFavorite(id);
+            const it = watchlist.find(x => x.id === id);
+            const b = document.querySelector('[data-act="toggle-fav-overview"]');
+            if (it && b) {
+              b.classList.toggle('fav-on', it.favorite);
+              const s = b.querySelector('.star-i');
+              if (s) s.classList.toggle('on', it.favorite);
+              const fl = document.querySelector('.sheet-corner');
+              if (fl) fl.classList.toggle('on', it.favorite);
+            }
+            break;
+          }
+          case 'open-edit-from-overview':
+            openEditOrAddSheet(id);
+            break;
+          case 'sel-cancel':
+            exitSelectMode();
+            break;
+          case 'sel-all': {
+            const visible = getVisibleItems();
+            selectMode.ids = new Set(visible.map(x => x.id));
+            syncSelectUi();
+            break;
+          }
+          case 'sel-delete':
+            deleteSelectedItems();
+            break;
+          case 'delete-from-edit':
+            deleteSingleFromEdit(id);
+            break;
+          case 'confirm-yes':
+            closeSheet(true);
+            break;
+          case 'close-sheet':
+            closeSheet(false);
+            break;
+          case 'choice':
+            closeSheet(actEl.dataset.val);
+            break;
+          case 'export-data':
+            exportData();
+            break;
+          case 'import-data': {
+            const fi = $('#importFile');
+            if (fi) fi.click();
+            break;
+          }
+          case 'toggle-acc': {
+            const key = actEl.dataset.key;
+            accKey = accKey === key ? null : key;
+            document.querySelectorAll('.settings-card.acc').forEach(c => {
+              const isOpen = c.dataset.acc === accKey;
+              c.classList.toggle('open', isOpen);
+              const h = c.querySelector('.acc-head');
+              if (h) h.setAttribute('aria-expanded', String(isOpen));
+            });
+            break;
+          }
+          case 'set-cat-kind': {
+            catsKind = actEl.dataset.kind === 'book' ? 'book' : 'video';
+            const sw = $('#catKindSwitch');
+            if (sw) sw.dataset.kind = catsKind;
+            document.querySelectorAll('#catKindSwitch button').forEach(b => b.classList.toggle('active', b.dataset.kind === catsKind));
+            refreshCatRows();
+            break;
+          }
+          case 'close-settings':
+            setSettingsOpen(false);
+            break;
+          case 'delete-category':
+            handleDeleteCategory(actEl.dataset.catId);
+            break;
+          case 'form-next':
+            goFormStep(2);
+            break;
+          case 'form-prev':
+            goFormStep(1);
+            break;
+          case 'wipe-all':
+            handleWipeAll();
+            break;
+          case 'set-type':
+            setFormType(actEl.dataset.type);
+            break;
+          case 'toggle-form-fav':
+            formState.favorite = !formState.favorite;
+            $('#btnFavToggle').classList.toggle('active', formState.favorite);
+            $('#btnFavToggle .star-i').classList.toggle('on', formState.favorite);
+            syncEditDeleteVisibility();
+            break;
+          case 'pick-suggestion': {
+            const item = currentSuggestions[Number(actEl.dataset.idx)];
+            if (item) applyPickedSuggestion(item);
+            break;
+          }
+        }
+      });
+
+      (function initSliders() {
+        let sd = null;
+        const apply = (ui, ratio) => {
+          const input = document.getElementById(ui.dataset.for);
+          if (!input) return;
+          const v = Math.round(Math.max(0, Math.min(1, ratio)) * 20) / 2;
+          if (Number(input.value) === v) return;
+          input.value = String(v);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+        document.addEventListener('pointerdown', e => {
+          const th = e.target.closest && e.target.closest('.slider-thumb');
+          if (!th) return;
+          const ui = th.closest('.slider-ui');
+          sd = { ui, id: e.pointerId, rail: ui.querySelector('.slider-rail') };
+          ui.classList.add('dragging');
+          try { th.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        });
+        document.addEventListener('pointermove', e => {
+          if (!sd || e.pointerId !== sd.id) return;
+          const r = sd.rail.getBoundingClientRect();
+          apply(sd.ui, (e.clientX - r.left) / r.width);
+        });
+        const end = e => {
+          if (sd && e.pointerId === sd.id) {
+            sd.ui.classList.remove('dragging');
+            sd = null;
+          }
+        };
+        document.addEventListener('pointerup', end);
+        document.addEventListener('pointercancel', end);
+        document.addEventListener('keydown', e => {
+          const th = e.target.closest && e.target.closest('.slider-thumb');
+          if (!th) return;
+          const ui = th.closest('.slider-ui');
+          const input = document.getElementById(ui.dataset.for);
+          let d = 0;
+          if (e.key === 'ArrowRight' || e.key === 'ArrowUp') d = 0.5;
+          else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') d = -0.5;
+          else return;
+          e.preventDefault();
+          apply(ui, (Number(input.value) + d) / 10);
+        });
+      })();
+
+      document.addEventListener('input', e => {
+        const t = e.target;
+        if (t.id === 'fTitle') {
+          updateDupHint(t.value);
+          triggerTitleSearch(t.value);
+          syncEditDeleteVisibility();
+        } else if (t.id === 'fPoster') {
+          updatePosterPreview(t.value);
+          syncEditDeleteVisibility();
+        } else if (t.id === 'fYear' || t.id === 'fMeta' || t.id === 'fReview') {
+          syncEditDeleteVisibility();
+        } else if (t.classList && t.classList.contains('imdb-slider')) {
+          updateFormScores();
+          syncEditDeleteVisibility();
+        }
+      });
+
+      document.addEventListener('submit', e => {
+        const form = e.target;
+        if (!form) return;
+
+        if (form.id === 'tmdbForm') {
+          e.preventDefault();
+          handleSaveTmdbKey();
+          return;
+        }
+
+        if (form.id === 'entryForm') {
+          e.preventDefault();
+          handleSaveEntry(form);
+        } else if (form.id === 'addCategoryForm') {
+          e.preventDefault();
+          const emojiEl = $('#newCatEmoji');
+          const nameEl = $('#newCatName');
+          const emoji = (emojiEl?.value || '⭐').trim().slice(0, 4) || '⭐';
+          const name = (nameEl?.value || '').trim();
+          if (!name) {
+            nameEl?.focus();
+            showToast('Introdu numele categoriei');
+            return;
+          }
+
+          const newId = 'cat_' + Date.now().toString(36);
+          categories.push({ id: newId, emoji, name, kind: catsKind });
+          watchlist = watchlist.map(item => {
+            if (catKind(item.type) !== catsKind) return item;
+            const nextScores = { ...(item.scores || {}), [newId]: 8.0 };
+            return {
+              ...item,
+              scores: nextScores,
+              overall: computeOverall(nextScores, item.type)
+            };
+          });
+
+          saveCategories();
+          saveWatchlist();
+          renderFeed();
+          refreshCatRows();
+          nameEl.value = '';
+        }
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if ($('#sheetOverlay')) closeSheet(false);
+          else if (selectMode.active) exitSelectMode();
+          else if (state.settingsOpen) setSettingsOpen(false);
+          else closePopovers();
+        }
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.media-card')) {
+          e.preventDefault();
+          e.target.click();
+        }
+      });
+
+      /* =====================================================================
+         BACK BUTTON / BACK SWIPE: closes the top layer instead of leaving
+         ===================================================================== */
+      const navStack = [];
+      let navHist = 0;
+      let navOk = true;
+
+      let navPending = false;
+      let navDeferred = 0;
+      let navPendTimer = null;
+
+      function navFlush() {
+        clearTimeout(navPendTimer);
+        navPending = false;
+        navHist = navStack.length - navDeferred;
+        while (navDeferred > 0) {
+          navDeferred--;
+          navHist++;
+          try { history.pushState({ vz: navHist }, ''); } catch (err) { navOk = false; break; }
+        }
+        navDeferred = 0;
+      }
+
+      function navPush(name, close) {
+        navStack.push({ name, close });
+        if (!navOk) return;
+        if (navPending) { navDeferred++; return; }
+        try {
+          navHist++;
+          history.pushState({ vz: navHist }, '');
+        } catch (err) {
+          navOk = false;
+        }
+      }
+
+      function navRemove(name) {
+        let i = -1;
+        navStack.forEach((x, k) => { if (x.name === name) i = k; });
+        if (i === -1) return;
+        navStack.splice(i, 1);
+        if (!navOk) return;
+        if (navPending) { if (navDeferred > 0) navDeferred--; return; }
+        const n = navHist - navStack.length;
+        if (n > 0) {
+          navHist = navStack.length;
+          navPending = true;
+          navPendTimer = setTimeout(navFlush, 350);
+          try { history.go(-n); } catch (err) { navOk = false; navPending = false; }
+        }
+      }
+
+      window.addEventListener('popstate', e => {
+        if (navPending) { navFlush(); return; }
+        const d = (e.state && e.state.vz) || 0;
+        while (navStack.length > d) {
+          const top = navStack.pop();
+          try { top.close(); } catch (err) { console.error(err); }
+        }
+        navHist = navStack.length;
+      });
+
+      /* =====================================================================
+         FIRST-TAP RELIABILITY: act on finger-up, swallow the late native click
+         ===================================================================== */
+      (function initFastTap() {
+        let t = null;
+        let sup = null;
+        const skip = b => !b || b.disabled || b.closest('.media-card') || b.matches('[data-act="import-data"], [data-act="export-data"]');
+
+        document.addEventListener('pointerdown', e => {
+          t = null;
+          if (e.pointerType === 'mouse' || !e.isPrimary) return;
+          const b = e.target.closest && e.target.closest('button');
+          if (skip(b)) return;
+          t = { b, x: e.clientX, y: e.clientY, time: performance.now(), id: e.pointerId };
+        }, true);
+
+        document.addEventListener('pointermove', e => {
+          if (t && e.pointerId === t.id && Math.hypot(e.clientX - t.x, e.clientY - t.y) > 12) t = null;
+        }, true);
+
+        document.addEventListener('pointercancel', () => { t = null; }, true);
+
+        document.addEventListener('pointerup', e => {
+          if (!t || e.pointerId !== t.id) return;
+          const tt = t;
+          t = null;
+          if (performance.now() - tt.time > 700 || !tt.b.isConnected) return;
+          const up = document.elementFromPoint(e.clientX, e.clientY);
+          if (!up || !tt.b.contains(up)) return;
+          sup = { x: e.clientX, y: e.clientY, until: performance.now() + 700 };
+          tt.b.click();
+        }, true);
+
+        document.addEventListener('click', e => {
+          if (!e.isTrusted || !sup) return;
+          if (performance.now() < sup.until && Math.hypot(e.clientX - sup.x, e.clientY - sup.y) <= 18) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            sup = null;
+          }
+        }, true);
+      })();
+
+      document.addEventListener('focusin', e => {
+        if (e.target && e.target.id === 'fTitle') e.target.classList.remove('attn');
+      });
+
+      loadCategories();
+      loadWatchlist();
+      renderFeed(true);
+    })();
+  </script>
+</body>
+</html>
